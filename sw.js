@@ -1,5 +1,5 @@
 // AquaAlerta HN: funciona sin internet y se actualiza sola cuando hay conexión.
-var CACHE = 'aquaalerta-v6';
+var CACHE = 'aquaalerta-v7';
 var FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 var LIBS = ['https://unpkg.com/leaflet@1.9.4/dist/leaflet.js', 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'];
 self.addEventListener('install', function (e) {
@@ -21,6 +21,7 @@ self.addEventListener('fetch', function (e) {
     return;
   }
   if (url.origin !== location.origin) return;
+  if (url.pathname.indexOf('/api/') === 0) return; // lecturas de sensores: siempre en vivo
   // archivos de la app: primero la red (para recibir actualizaciones); sin internet, la copia guardada
   e.respondWith(fetch(e.request).then(function (res) {
     var copy = res.clone();

@@ -1,0 +1,9 @@
+{
+  "name": "aquaalerta-hn",
+  "private": true,
+  "type": "module",
+  "description": "AquaAlerta HN: app y servidor de lecturas de sensores",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

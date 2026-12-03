@@ -68,6 +68,8 @@ p{margin:0}
 .t-Bajo{background:#E4F0F7;color:#0B4F75}
 .live{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:#E3F3EA;color:#17663D;font-size:11px;font-weight:800}
 .live i{width:7px;height:7px;border-radius:50%;background:#1E8C50;animation:pulse 1.4s infinite}
+.live.off{background:#FDE8E6;color:#B42318}
+.live.off i{background:#B42318;animation:none}
 @keyframes pulse{50%{opacity:.25}}
 .label{font-size:13px;font-weight:700;color:var(--muted)}
 .input::placeholder{text-transform:none}
@@ -1562,6 +1564,8 @@ module.exports = QRCode;
     locate: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/>',
     route: '<path d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/><path d="M8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
     qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4"/>',
+    wifi: '<path d="M2 8.5a15 15 0 0 1 20 0M5.5 12a10 10 0 0 1 13 0M9 15.5a5 5 0 0 1 6 0"/><circle cx="12" cy="19" r="1.2"/>',
+    refresh: '<path d="M20 11a8 8 0 0 0-14.6-4.5L4 8M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5L20 16M20 20v-4h-4"/>',
     scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/>',
     torch: '<path d="M8 2h8l-1 6H9zM9 8h6v3l-1 11h-4L9 11z"/>',
     keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
@@ -1611,7 +1615,7 @@ module.exports = QRCode;
       { id: 't5', name: 'Tanque Barrio Medina', zone: 'Barrio Medina', lat: 15.5071, lng: -88.0163, capacity: 350, level: 57, status: 'Normal', inflow: 33, outflow: 31, days: 2, hist: [52, 52, 53, 54, 54, 55, 55, 56, 56, 57, 57, 57] },
       { id: 't6', name: 'Tanque Colonia Trejo', zone: 'Colonia Trejo', lat: 15.5203, lng: -88.0318, capacity: 450, level: 72, status: 'Mantenimiento', inflow: 38, outflow: 36, days: 181, hist: [73, 73, 72, 72, 73, 72, 72, 71, 72, 72, 72, 72] }
     ];
-    var FUGA = 'Sale más agua de la que entra y el nivel baja.', MANT = 'Superó el tiempo máximo sin mantenimiento.';
+    var FUGA = 'El nivel bajó rápido sin un consumo que lo explique.', MANT = 'Superó el tiempo máximo sin mantenimiento.';
     var alerts = [
       { id: 'a1', type: 'Fuga', tankId: 't2', desc: FUGA, ts: n - 12 * M, status: 'Nueva' },
       { id: 'a2', type: 'Mantenimiento', tankId: 't3', desc: MANT, ts: n - 5 * H, status: 'Nueva' },
@@ -1645,7 +1649,7 @@ module.exports = QRCode;
     return alertType === 'Fuga' ? 'Reparar fuga' : (alertType === 'Nivel bajo' ? 'Revisar nivel bajo' : 'Dar mantenimiento');
   }
   function codeFor(n) { return 'TQ-' + ('00' + n).slice(-3); }
-  function defaultTh() { return { min: 25, diff: 8, days: 180 }; }
+  function defaultTh() { return { min: 25, drop: 15, days: 180 }; }
 
   function freshSession() {
     return {
@@ -1995,11 +1999,90 @@ module.exports = QRCode;
   function hashCode() { var m = /^#tanque-(.+)$/.exec(location.hash || ''); return m ? parseCode('tanque-' + m[1]) : null; }
   var pendingCode = hashCode();
   function afterLogin() {
+    startLive();
     if (pendingCode) {
       var t = findByCode(pendingCode); pendingCode = null;
       if (t) { go('detalle', { sel: t.id, back: 'inicio', loginError: '' }); toast('Tanque escaneado: ' + t.name); return; }
     }
     go('inicio', { loginError: '' });
+  }
+
+  // ---------- Lecturas automáticas por WiFi (sensores ultrasónicos) ----------
+  var LIVE = { ok: null, last: 0, timer: null, loading: false };
+  var OFFLINE_AFTER = 30 * M; // sin lecturas en 30 minutos = "Sin señal"
+  function apiUrl() { return /^https?:$/.test(location.protocol) ? location.origin + '/api/lecturas' : null; }
+  function sensorOnline(t) { return !!(t.sensor && Date.now() - t.sensor.ts < OFFLINE_AFTER); }
+  function fmtAgo(ts) {
+    var m = Math.floor((Date.now() - ts) / M);
+    if (m < 1) return 'hace menos de 1 min';
+    if (m < 60) return 'hace ' + m + ' min';
+    var h = Math.floor(m / 60);
+    if (h < 24) return 'hace ' + h + (h === 1 ? ' hora' : ' horas');
+    return fmtTime(ts);
+  }
+  function wifiText(rssi) {
+    if (typeof rssi !== 'number') return '';
+    return 'Señal WiFi ' + (rssi >= -60 ? 'buena' : rssi >= -72 ? 'regular' : 'débil') + ' (' + rssi + ' dBm)';
+  }
+  function fetchReadings(manual) {
+    var u = apiUrl();
+    if (!u) { LIVE.ok = false; if (manual) toast('Las lecturas solo llegan cuando abres la app desde su enlace'); return; }
+    if (LIVE.loading) return;
+    LIVE.loading = true; if (manual) render();
+    fetch(u, { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(function (d) {
+        LIVE.loading = false; LIVE.ok = true; LIVE.last = Date.now();
+        applyReadings(d.tanques || [], d.ahora || Date.now());
+        if (manual) toast('Lecturas actualizadas');
+      })
+      .catch(function () {
+        LIVE.loading = false; LIVE.ok = false;
+        if (manual) toast('No se pudo conectar con el servidor de sensores. Revisa tu internet.');
+        render();
+      });
+  }
+  function applyReadings(list, serverNow) {
+    var skew = Date.now() - serverNow; // corrige si la hora del teléfono no coincide con la del servidor
+    list.forEach(function (d) {
+      var t = d && d.ultima ? findByCode(d.codigo) : null;
+      if (!t) return;
+      var u = d.ultima;
+      var lect = (d.lecturas || []).filter(function (x) { return typeof x.nivel === 'number'; }).map(function (x) { return [x.ts + skew, x.nivel]; });
+      var isNew = !t.sensor || t.sensor.ts !== u.ts + skew;
+      t.sensor = { ts: u.ts + skew, nivel: u.nivel, dist: u.distancia_cm, bat: u.bateria, rssi: u.rssi };
+      if (typeof u.nivel === 'number') t.level = Math.round(u.nivel);
+      if (lect.length) { t.hist = lect.slice(-12).map(function (x) { return Math.round(x[1]); }); t.readings = lect.slice(-48); }
+      if (isNew) evaluateTank(t);
+    });
+    persist(); render();
+  }
+  function evaluateTank(t) {
+    if (!sensorOnline(t) || typeof t.sensor.nivel !== 'number') return;
+    var th = Object.assign(defaultTh(), S.th[t.id] || {});
+    var open = function (type) { return S.alerts.some(function (a) { return a.tankId === t.id && a.type === type && a.status !== 'Resuelta'; }); };
+    var hora = (t.readings || []).filter(function (r) { return r[0] >= t.sensor.ts - H; });
+    if (hora.length >= 2) {
+      var maxv = Math.max.apply(null, hora.map(function (r) { return r[1]; }));
+      var drop = maxv - t.sensor.nivel;
+      if (drop >= th.drop && t.status !== 'Fuga') {
+        t.status = 'Fuga';
+        if (!open('Fuga')) addAlert(t.id, 'Fuga', 'El nivel bajó ' + Math.round(drop) + ' % en la última hora. Posible fuga.');
+      }
+    }
+    if (t.sensor.nivel < th.min && !open('Nivel bajo')) addAlert(t.id, 'Nivel bajo', 'El sensor marca ' + Math.round(t.sensor.nivel) + ' %, por debajo del mínimo (' + th.min + ' %).');
+  }
+  function startLive() {
+    stopLive();
+    fetchReadings(false);
+    LIVE.timer = setInterval(function () { if (!document.hidden) fetchReadings(false); }, 30000);
+  }
+  function stopLive() { if (LIVE.timer) clearInterval(LIVE.timer); LIVE.timer = null; }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && LIVE.timer) fetchReadings(false); });
+  function sensorPill(t) {
+    if (sensorOnline(t)) return '<span class="live"><i></i>En vivo</span>';
+    if (t.sensor) return '<span class="live off"><i></i>Sin señal</span>';
+    return '';
   }
 
   // ---------- Escáner (cámara + lector de QR) ----------
@@ -2161,6 +2244,12 @@ module.exports = QRCode;
       '</div></div>';
   }
 
+  function liveSummary() {
+    var withSensor = S.tanks.filter(function (t) { return t.sensor; });
+    var on = withSensor.filter(sensorOnline).length;
+    if (!withSensor.length) return 'Actualizado ' + clock(Date.now()) + (LIVE.ok === false && apiUrl() ? ' · sin conexión con sensores' : '');
+    return '<span class="live' + (on ? '' : ' off') + '"><i></i>' + on + ' de ' + withSensor.length + ' sensores en línea</span>' + (LIVE.last ? ' · ' + clock(LIVE.last) : '');
+  }
   function vInicio() {
     var c = function (st) { return S.tanks.filter(function (x) { return x.status === st; }).length; };
     var nuevas = S.alerts.filter(function (a) { return a.status === 'Nueva'; }).sort(function (a, b) { return b.ts - a.ts; });
@@ -2169,7 +2258,7 @@ module.exports = QRCode;
     var h = '<div class="scroll">' +
       '<div class="row between g12" style="align-items:flex-start">' +
         '<div class="col g4"><h1>Hola, ' + esc(S.inst) + '</h1><span class="small muted">' + (S.emp ? 'Empleado ' + esc(S.emp) + ' · ' : '') + role + '</span>' +
-        '<span class="xs muted">Actualizado ' + clock(Date.now()) + '</span></div>' +
+        '<span class="xs muted">' + liveSummary() + '</span></div>' +
         '<div class="row g8">' +
           '<button type="button" class="iconbtn" aria-label="Reportes" data-a="go" data-id="reportes">' + ic(I.chart) + '</button>' +
           '<button type="button" class="iconbtn" aria-label="Configuración y perfil" data-a="go" data-id="ajustes">' + ic(I.sliders) + '</button>' +
@@ -2223,7 +2312,7 @@ module.exports = QRCode;
       var dist = (S.me && hasLoc(x)) ? ' · a ' + fmtKm(km(S.me, x)) : '';
       return '<button type="button" class="tank" data-a="openTank" data-id="' + x.id + '">' +
         '<span class="tankico" aria-hidden="true"><i style="height:' + Math.round(x.level * 0.52) + 'px"></i></span>' +
-        '<span class="col g4" style="flex:1;min-width:0"><span style="font-size:15px;font-weight:700">' + esc(x.name) + '</span><span class="small muted">' + esc(x.code || '') + ' · ' + esc(x.zone) + ' · Nivel ' + x.level + ' %' + dist + '</span></span>' +
+        '<span class="col g4" style="flex:1;min-width:0"><span style="font-size:15px;font-weight:700">' + esc(x.name) + ' ' + sensorPill(x) + '</span><span class="small muted">' + esc(x.code || '') + ' · ' + esc(x.zone) + ' · Nivel ' + x.level + ' %' + dist + '</span></span>' +
         '<span class="tag t-' + x.status + '">' + x.status + '</span></button>';
     }).join('') + '</div>';
   }
@@ -2280,7 +2369,7 @@ module.exports = QRCode;
     var h = '<div class="scroll sub">' + backBtn('Volver', 'back') +
       '<div class="col g6"><div class="row between g10"><h1 style="font-size:24px">' + esc(d.name) + '</h1><span class="tag t-' + d.status + '" style="font-size:13px;padding:5px 12px">' + d.status + '</span></div>' +
       '<span class="muted" style="font-size:14px">Sector ' + esc(d.zone) + (d.capacity ? ' · ' + d.capacity + ' m³' : '') + (S.me && hasLoc(d) ? ' · a ' + fmtKm(km(S.me, d)) : '') + '</span></div>';
-    if (d.status === 'Fuga') h += '<div role="alert" class="msg red">' + ic(I.warn, 22, ' style="flex-shrink:0"') + '<span>Sale más agua de la que entra y el nivel baja. Revisa el tanque.</span></div>';
+    if (d.status === 'Fuga') h += '<div role="alert" class="msg red">' + ic(I.warn, 22, ' style="flex-shrink:0"') + '<span>El nivel está bajando más rápido de lo normal. Revisa el tanque por posibles fugas.</span></div>';
     if (d.status === 'Mantenimiento') h += '<div role="status" class="msg amber">' + ic(I.clock, 22, ' style="flex-shrink:0"') + '<span>Lleva ' + d.days + ' días sin mantenimiento. Programa una revisión.</span></div>';
     var th = S.th[d.id] || defaultTh();
     if (d.level < th.min) h += '<div role="status" class="msg blue">' + ic(I.drop, 22, ' style="flex-shrink:0"') + '<span>El nivel está por debajo del mínimo configurado (' + th.min + ' %).</span></div>';
@@ -2297,16 +2386,27 @@ module.exports = QRCode;
     h += '</div>';
 
     // Gráfica
-    h += '<div class="card col g10"><div class="row between" style="align-items:center"><h2 style="font-size:15px">Nivel · últimas lecturas</h2>' + '<span class="small muted">%</span>' + '</div>' +
+    h += '<div class="card col g10"><div class="row between" style="align-items:center"><h2 style="font-size:15px">Nivel · últimas lecturas</h2>' + (sensorOnline(d) ? '<span class="live"><i></i>En vivo</span>' : '<span class="small muted">%</span>') + '</div>' +
       '<div class="bars" role="img" aria-label="Gráfica del nivel del tanque, ahora en ' + d.level + ' %">' +
       (d.hist || []).map(function (v, i, arr) { return '<span class="' + (i === arr.length - 1 ? 'last' : '') + '" style="height:' + Math.max(4, Math.round(v * 1.15)) + 'px"></span>'; }).join('') +
       '</div><div class="row between xs muted"><span>Anteriores</span><span>Ahora</span></div></div>' +
       '<div class="grid2">' +
         '<div class="stat"><span class="xs muted" style="font-weight:700">Nivel</span><span class="v">' + d.level + ' %</span></div>' +
+        '<div class="stat"><span class="xs muted" style="font-weight:700">Agua aprox.</span><span class="v">' + (d.capacity ? Math.round(d.capacity * d.level / 100) + ' m³' : '—') + '</span>' + (d.capacity ? '<span class="xs muted">de ' + d.capacity + ' m³</span>' : '') + '</div>' +
+        '<div class="stat"><span class="xs muted" style="font-weight:700">Distancia al agua</span><span class="v">' + (d.sensor && typeof d.sensor.dist === 'number' ? d.sensor.dist + ' cm' : '—') + '</span></div>' +
         '<div class="stat"><span class="xs muted" style="font-weight:700">Último mantenimiento</span><span class="v">' + d.days + ' días</span></div>' +
-        '<div class="stat"><span class="xs muted" style="font-weight:700">Flujo que entra</span><span class="v">' + d.inflow + ' m³/h</span></div>' +
-        '<div class="stat"><span class="xs muted" style="font-weight:700">Flujo que sale</span><span class="v" style="color:' + (d.outflow > d.inflow ? 'var(--danger)' : 'var(--ink)') + '">' + d.outflow + ' m³/h</span></div>' +
       '</div>';
+
+    // Sensor ultrasónico
+    h += '<div class="card col g8"><div class="row between g8"><span class="row g8">' + ic(I.wifi, 20, ' style="color:var(--link)"') + '<h2 style="font-size:15px">Sensor ultrasónico (WiFi)</h2></span>' + (sensorPill(d) || '<span class="tag" style="background:var(--soft);color:var(--muted)">Sin sensor</span>') + '</div>';
+    if (d.sensor) {
+      h += '<p class="small" style="line-height:1.5">Última lectura: <b>' + fmtAgo(d.sensor.ts) + '</b> (' + clock(d.sensor.ts) + ')</p>' +
+        ((typeof d.sensor.bat === 'number' || typeof d.sensor.rssi === 'number') ? '<p class="xs muted">' + [typeof d.sensor.bat === 'number' ? 'Batería ' + Math.round(d.sensor.bat) + ' %' : '', wifiText(d.sensor.rssi)].filter(Boolean).join(' · ') + '</p>' : '') +
+        (sensorOnline(d) ? '' : '<p class="small" style="color:var(--danger);line-height:1.5">El sensor no envía lecturas desde hace más de 30 minutos. Revisa su energía y la señal WiFi.</p>');
+    } else {
+      h += '<p class="small muted" style="line-height:1.5">Este tanque aún no recibe lecturas. Programa su sensor con el código <b style="color:var(--ink)">' + esc(d.code) + '</b> (Configuración → Sensores WiFi).</p>';
+    }
+    h += '<button type="button" class="btn3" style="min-height:42px;font-size:14px" data-a="refreshLive">' + ic(I.refresh, 18) + (LIVE.loading ? 'Actualizando…' : 'Actualizar lecturas') + '</button></div>';
 
     // Código QR del tanque
     h += '<div class="card row g12" style="align-items:center">' +
@@ -2515,7 +2615,7 @@ module.exports = QRCode;
     var t = S.th[S.thTank] || defaultTh();
     var steppers = [
       ['min', 'Nivel mínimo', 'Alerta de nivel bajo', t.min + ' %'],
-      ['diff', 'Diferencia entrada–salida', 'Para detectar fugas', t.diff + ' m³/h'],
+      ['drop', 'Descenso rápido', 'Alerta de posible fuga', (t.drop || 15) + ' % / hora'],
       ['days', 'Máximo sin mantenimiento', 'Alerta por tiempo', t.days + ' días']
     ];
     var sw = [['fugas', 'Fugas y nivel bajo'], ['mant', 'Mantenimiento'], ['ordenes', 'Órdenes asignadas y cerradas']];
@@ -2540,6 +2640,17 @@ module.exports = QRCode;
         }).join('') +
         '<div class="row between g10" style="border-top:1px solid var(--line);padding-top:10px;margin-top:4px"><span class="col g4"><span style="font-size:14px;font-weight:700">Avisos del teléfono</span><span class="xs muted">' + permText + '</span></span>' +
         (perm === 'default' ? '<button type="button" class="btn sm" data-a="askNotif">Activar</button>' : '') + '</div></div>' +
+      '<div class="card col g8"><div class="row between g8"><span class="row g8">' + ic(I.wifi, 20, ' style="color:var(--link)"') + '<h2 style="font-size:15px">Sensores WiFi</h2></span>' +
+        '<span class="live' + (LIVE.ok ? '' : ' off') + '"><i></i>' + (LIVE.ok ? 'Servidor conectado' : LIVE.ok === false ? 'Sin conexión' : 'Comprobando…') + '</span></div>' +
+        '<p class="small muted" style="line-height:1.5">Los sensores ultrasónicos miden el nivel y lo envían por WiFi. La app revisa las lecturas cada 30 segundos y avisa si el nivel baja rápido (posible fuga) o queda por debajo del mínimo.</p>' +
+        '<p class="small">' + S.tanks.filter(sensorOnline).length + ' en línea · ' + S.tanks.filter(function (t) { return t.sensor && !sensorOnline(t); }).length + ' sin señal · ' + S.tanks.filter(function (t) { return !t.sensor; }).length + ' sin sensor</p>' +
+        '<button type="button" class="btn3" style="min-height:42px;font-size:14px" data-a="refreshLive">' + ic(I.refresh, 18) + (LIVE.loading ? 'Actualizando…' : 'Actualizar lecturas ahora') + '</button>' +
+        '<details class="tech"><summary>Datos para programar los sensores</summary><div class="col g6 xs muted" style="line-height:1.5;margin-top:6px">' +
+          '<span>Dirección: <code>' + esc(apiUrl() || 'https://TU-APP.netlify.app/api/lecturas') + '</code></span>' +
+          '<span>Método <code>POST</code> con el encabezado <code>x-aqua-key</code> (la clave guardada en Netlify como <code>AQUA_DEVICE_KEY</code>).</span>' +
+          '<span>Cuerpo JSON: <code>{"codigo":"TQ-001","nivel":78.5,"distancia_cm":42.0,"bateria":95,"rssi":-61}</code></span>' +
+          '<span>El programa para ESP32 está en el repositorio, carpeta <code>sensor-esp32</code>.</span>' +
+        '</div></details></div>' +
       '<div class="card col g8"><div class="row g8">' + ic(I.qr, 20, ' style="color:var(--link)"') + '<h2 style="font-size:15px">Etiquetas QR de los tanques</h2></div>' +
         '<p class="small muted" style="line-height:1.5">Imprime una etiqueta por tanque y pégala en el tanque. Al escanearla con la app (o con la cámara del celular) se abre su información.</p>' +
         (S.tanks.length ? '<button type="button" class="btn3" data-a="label" data-id="__todos">Imprimir etiquetas de todos (' + S.tanks.length + ')</button>' : '') + '</div>' +
@@ -2553,7 +2664,7 @@ module.exports = QRCode;
         '<button type="button" class="btn3" style="color:var(--danger)" data-a="wipe">Borrar todos los datos</button>' +
       '</div>' +
       '<button type="button" class="btn3" style="color:var(--danger)" data-a="logout">Cerrar sesión</button>' +
-      '<p class="xs muted" style="text-align:center">AquaAlerta HN · versión 2.1</p></div>';
+      '<p class="xs muted" style="text-align:center">AquaAlerta HN · versión 2.2</p></div>';
   }
 
   function vNav() {
@@ -2661,6 +2772,7 @@ module.exports = QRCode;
   function handle(a, id) {
     switch (a) {
       case 'noop': break;
+      case 'refreshLive': fetchReadings(true); break;
       case 'scan': go('escanear', { scanMsg: null, scanManual: false, scanCode: '' }); startScan(); break;
       case 'scanClose': stopScan(); go('inicio', { scanMsg: null }); break;
       case 'torch': toggleTorch(); break;
@@ -2717,8 +2829,8 @@ module.exports = QRCode;
       case 'exportCsv': exportCsv(); break;
       case 'print': try { window.print(); } catch (e) { toast('Este navegador no permite imprimir'); } break;
       case 'dec': case 'inc': {
-        var lim = { min: [5, 5, 60], diff: [2, 2, 30], days: [15, 30, 365] }[id];
-        var cur = Object.assign({}, S.th[S.thTank] || defaultTh());
+        var lim = { min: [5, 5, 60], drop: [5, 5, 50], days: [15, 30, 365] }[id];
+        var cur = Object.assign(defaultTh(), S.th[S.thTank] || {});
         cur[id] = Math.min(lim[2], Math.max(lim[1], cur[id] + (a === 'inc' ? lim[0] : -lim[0])));
         S.th[S.thTank] = cur; persist(); render(); break;
       }
@@ -2728,7 +2840,7 @@ module.exports = QRCode;
         break;
       case 'theme': S.dark = id === 'dark'; persist(); render(); break;
       case 'save': persist(); toast('Cambios guardados'); break;
-      case 'logout': go('login', { inst: '', emp: '', pass: '', loginError: '' }); break;
+      case 'logout': stopLive(); go('login', { inst: '', emp: '', pass: '', loginError: '' }); break;
       case 'go-registrar':
         go('registrar', { editId: null, regName: '', regZone: S.sector !== 'todos' ? S.sector : '', regNewZone: '', regCap: '', regLat: null, regLng: null, regError: '' });
         MAP.key = null;
@@ -2774,7 +2886,7 @@ module.exports = QRCode;
     cand.hist = (cand.hist || []).slice(4).concat([cand.level - 1, cand.level - 3, cand.level - 4, lv]);
     cand.level = lv;
     var saved = S.notifs.fugas; S.notifs.fugas = true;
-    addAlert(cand.id, 'Fuga', 'Sale más agua de la que entra y el nivel baja.');
+    addAlert(cand.id, 'Fuga', 'El nivel bajó rápido sin un consumo que lo explique.');
     S.notifs.fugas = saved;
     persist(); render();
   }
