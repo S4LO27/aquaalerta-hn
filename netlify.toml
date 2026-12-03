@@ -1,0 +1,17 @@
+# Netlify publica la app tal cual, sin compilar nada.
+[build]
+  publish = "."
+
+# Que los celulares siempre busquen la versión más nueva de la app
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
+  for = "/"
+  [headers.values]
+    Cache-Control = "no-cache"

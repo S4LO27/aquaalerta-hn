@@ -1,0 +1,17 @@
+{
+  "name": "AquaAlerta HN",
+  "short_name": "AquaAlerta",
+  "description": "Monitorea los tanques de agua y atiende fugas y mantenimiento a tiempo",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3F7F9",
+  "theme_color": "#0B5D8A",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

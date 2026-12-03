@@ -1,0 +1,2823 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B5D8A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AquaAlerta HN">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="application-name" content="AquaAlerta HN">
+<title>AquaAlerta HN</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{
+  --bg:#F3F7F9;--card:#FFFFFF;--ink:#10232E;--muted:#51616C;--line:#D8E2E8;--soft:#E8F0F4;
+  --link:#0B5D8A;--danger:#B42318;--ok:#17663D;--tankLine:#8FA6B3;--map:#E6EFE9;
+  --segOn:#FFFFFF;--water:#5AA6DA;--bar:#9CC8E6;--instOn:#E4F0F7;--off:#AEBDC6;--P:#0B5D8A;
+}
+.dark{
+  --bg:#0C1820;--card:#14252F;--ink:#E7F0F5;--muted:#A3B6C2;--line:#2A3E4A;--soft:#1D3240;
+  --link:#7CC4EE;--danger:#FF9D94;--ok:#7FD3A4;--tankLine:#5E7A8A;--map:#13282F;
+  --segOn:#2C5A78;--water:#3F8DC4;--bar:#2F6286;--instOn:#1D3D52;--off:#3A5260;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#DCE6EC;font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--link)}
+.phone{position:relative;overflow:hidden;display:flex;flex-direction:column;width:100%;height:100vh;height:100dvh;margin:0 auto;background:var(--bg);color:var(--ink)}
+@media (min-width:600px){
+  body{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:16px}
+  .phone{width:390px;height:844px;max-height:calc(100vh - 32px);border-radius:34px;box-shadow:0 24px 60px rgba(10,30,45,.25),0 0 0 10px #10232E}
+}
+.scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:16px;padding:24px 20px 24px;padding-top:max(24px,env(safe-area-inset-top))}
+.scroll.sub{padding-top:max(14px,env(safe-area-inset-top))}
+h1{margin:0;font-size:26px;font-weight:800;letter-spacing:-.02em}
+h2{margin:0;font-size:16px;font-weight:800}
+p{margin:0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.xs{font-size:12px}
+.col{display:flex;flex-direction:column}
+.row{display:flex;align-items:center}
+.wrap{flex-wrap:wrap}
+.between{justify-content:space-between}
+.g4{gap:4px}.g6{gap:6px}.g8{gap:8px}.g10{gap:10px}.g12{gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.btn{min-height:52px;border:0;border-radius:14px;background:var(--P);color:#fff;font-size:16px;font-weight:700;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn.sm{min-height:44px;font-size:14px;border-radius:12px}
+.btn.md{min-height:48px;font-size:15px;border-radius:12px}
+.btn.red{background:#B42318}
+.btn2{min-height:48px;border-radius:14px;border:2px solid var(--P);background:transparent;color:var(--link);font-size:15px;font-weight:700;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn3{min-height:48px;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--link);font-size:15px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;text-decoration:none}
+.btn:active,.btn2:active,.btn3:active,.chip:active,.tank:active{transform:scale(.98)}
+.btn[disabled],.btn2[disabled]{opacity:.55}
+.back{align-self:flex-start;min-height:44px;padding:0 12px 0 4px;border:0;border-radius:12px;background:transparent;color:var(--link);font-size:15px;font-weight:700;display:flex;align-items:center;gap:4px}
+.iconbtn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);display:flex;align-items:center;justify-content:center}
+.tag{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800;white-space:nowrap;flex-shrink:0}
+.t-Normal{background:#E3F3EA;color:#17663D}
+.t-Fuga{background:#FDE8E6;color:#B42318}
+.t-Mantenimiento{background:#FFF1DB;color:#8A4B00}
+.t-Bajo{background:#E4F0F7;color:#0B4F75}
+.live{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:999px;background:#E3F3EA;color:#17663D;font-size:11px;font-weight:800}
+.live i{width:7px;height:7px;border-radius:50%;background:#1E8C50;animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.label{font-size:13px;font-weight:700;color:var(--muted)}
+.input::placeholder{text-transform:none}
+.input{min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font-size:16px;width:100%}
+textarea.input{padding:12px 14px;line-height:1.45;resize:none;min-height:110px}
+select.input{min-height:48px;padding:0 12px}
+.seg{display:flex;padding:3px;border-radius:12px;background:var(--soft)}
+.seg button{flex:1;min-height:40px;border:0;border-radius:9px;font-size:13px;font-weight:700;background:transparent;color:var(--muted);padding:0 12px}
+.seg button.on{background:var(--segOn);color:var(--ink)}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;font-size:14px;font-weight:700;background:var(--card);color:var(--ink);border:1px solid var(--line);display:flex;align-items:center;gap:6px}
+.chip.on{background:var(--P);color:#fff;border-color:var(--P)}
+.inst{min-height:52px;border-radius:12px;font-weight:700;background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.inst.on{background:var(--instOn);color:var(--link);border-color:var(--P)}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sum button,.sum div{min-height:100px;border:0;border-radius:16px;padding:12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left}
+.sum b{font-size:32px;font-weight:800;line-height:1}
+.sum span{font-size:13px;font-weight:700}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.stat .v{font-size:22px;font-weight:800}
+.tank{padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;gap:14px;text-align:left;width:100%;color:var(--ink)}
+.tankico{position:relative;width:44px;height:56px;flex-shrink:0;border:2px solid var(--tankLine);border-radius:10px;overflow:hidden;background:var(--soft)}
+.tankico i{position:absolute;left:0;right:0;bottom:0;background:var(--water)}
+.linkish{border:0;background:transparent;padding:0;text-align:left;color:var(--ink);display:flex;flex-direction:column;gap:2px}
+.msg{padding:14px;border-radius:14px;display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;font-weight:600}
+.msg.red{background:#FDE8E6;color:#8F1C13}
+.msg.amber{background:#FFF1DB;color:#6E3C00}
+.msg.blue{background:#E4F0F7;color:#0B4F75}
+.msg.green{background:#E3F3EA;color:#17663D;justify-content:center;font-weight:700}
+.msg.red2{background:#FDE8E6;color:#B42318}
+.bars{height:120px;display:flex;align-items:flex-end;gap:5px;border-bottom:1px solid var(--line)}
+.bars span{flex:1;border-radius:5px 5px 0 0;background:var(--bar)}
+.bars span.last{background:var(--P)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.steps span{height:6px;border-radius:3px;background:var(--line)}
+.steps span.on{background:var(--P)}
+.stepl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
+.stepl span:nth-child(2){text-align:center}.stepl span:nth-child(3){text-align:right}
+.stepl span.cur{color:var(--ink)}
+.photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.photo{position:relative;height:96px;border-radius:12px;background:var(--soft);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:700;overflow:hidden;border:0;padding:0}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo .rm{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(8,20,28,.7);color:#fff;display:flex;align-items:center;justify-content:center}
+.addphoto{border:2px dashed var(--line);background:transparent;color:var(--link);cursor:pointer}
+.thumbs{display:flex;gap:6px;flex-wrap:wrap}
+.thumbs button{width:56px;height:56px;border-radius:10px;overflow:hidden;border:0;padding:0;background:var(--soft)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.stepper button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;font-weight:700}
+.stepper .val{min-width:64px;text-align:center;font-size:15px;font-weight:800}
+.switch{min-height:48px;border:0;background:transparent;color:var(--ink);padding:0;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;font-weight:600;text-align:left;width:100%}
+.track{width:48px;height:28px;border-radius:14px;background:var(--off);display:flex;align-items:center;padding:3px;flex-shrink:0;transition:background .15s}
+.track i{width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch.on .track{background:var(--P)}
+.switch.on .track i{transform:translateX(20px)}
+.barrow{height:10px;border-radius:5px;background:var(--soft);overflow:hidden}
+.barrow i{display:block;height:10px;border-radius:5px;background:var(--P)}
+.danger-out{min-height:46px;border-radius:12px;border:2px solid #B42318;background:transparent;color:var(--danger);font-size:15px;font-weight:700}
+details.tech{border-top:1px solid var(--line);padding-top:10px}
+details.tech summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--link);min-height:32px;display:flex;align-items:center}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;background:var(--soft);padding:2px 5px;border-radius:6px;word-break:break-all}
+nav.tabs{flex-shrink:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:6px 8px;padding-bottom:max(12px,env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+nav.tabs button{position:relative;min-height:56px;border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:700}
+nav.tabs button.on{color:var(--link)}
+.badge{position:absolute;top:4px;left:50%;margin-left:4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#C8261A;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid var(--card)}
+.notif{position:absolute;left:12px;right:12px;top:max(12px,env(safe-area-inset-top));padding:12px 14px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 10px 30px rgba(10,30,45,.22);display:flex;align-items:center;gap:12px;text-align:left;z-index:30;animation:drop .3s ease-out}
+.toast{position:absolute;left:20px;right:20px;top:max(16px,env(safe-area-inset-top));padding:14px 16px;border-radius:14px;background:#10232E;color:#fff;font-size:14px;font-weight:600;line-height:1.4;display:flex;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(10,30,45,.25);z-index:30;animation:rise .25s ease-out}
+.dark .toast{background:#E7F0F5;color:#10232E}
+.overlay{position:absolute;inset:0;background:rgba(8,20,28,.6);display:flex;align-items:flex-end;z-index:40}
+.sheet{width:100%;background:var(--card);color:var(--ink);border-radius:22px 22px 0 0;padding:22px 20px;padding-bottom:max(22px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.viewer{position:absolute;inset:0;background:#000;z-index:40;display:flex;flex-direction:column}
+.viewer img{flex:1;min-height:0;width:100%;object-fit:contain}
+.viewer .bar{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));color:#fff;font-weight:700}
+.viewer button{min-height:44px;min-width:44px;border:0;border-radius:12px;background:rgba(255,255,255,.15);color:#fff;font-weight:700;padding:0 14px}
+@keyframes drop{from{transform:translateY(-20px);opacity:0}}
+@keyframes rise{from{transform:translateY(-12px);opacity:0}}
+.logo{width:76px;height:76px;border-radius:24px;background:var(--P);display:flex;align-items:center;justify-content:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- Mapa ---------- */
+.mapslot{position:relative;isolation:isolate;z-index:0;height:380px;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--map)}
+.mapslot.mini{height:210px}
+.mapslot.pick{height:280px}
+.lmap{position:absolute;inset:0}
+.mapmsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px;font-size:14px;font-weight:600;color:var(--muted)}
+.maperr{position:absolute;left:10px;right:10px;bottom:28px;z-index:1000;padding:10px 12px;border-radius:12px;background:rgba(16,35,46,.88);color:#fff;font-size:13px;font-weight:600;line-height:1.35}
+.pickhint{position:absolute;left:10px;top:10px;z-index:1000;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.92);color:#10232E;font-size:12px;font-weight:700;pointer-events:none}
+.tkpin{display:flex;flex-direction:column;align-items:center}
+.tkpin b{display:block;padding:3px 8px;border-radius:10px;background:#fff;border:2.5px solid;font:800 12px/1.25 'Plus Jakarta Sans',system-ui,sans-serif;color:#10232E;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.tkpin i{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-top:8px solid}
+.tkpin.sel b{transform:scale(1.15)}
+.tkpin.faded{opacity:.55}
+.pop{font-family:'Plus Jakarta Sans',system-ui,sans-serif;color:#10232E;display:flex;flex-direction:column;gap:4px;min-width:170px}
+.pop strong{font-size:14px}
+.pop span{font-size:12px;color:#51616C}
+.pop button{margin-top:6px;min-height:38px;border:0;border-radius:10px;background:#0B5D8A;color:#fff;font-weight:700;font-size:13px}
+/* Núcleo de Leaflet (incluido aquí para no depender de otra hoja de estilos) */
+.leaflet-pane,.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-tile-container,.leaflet-pane>svg,.leaflet-pane>canvas,.leaflet-zoom-box,.leaflet-image-layer,.leaflet-layer{position:absolute;left:0;top:0}
+.leaflet-container{overflow:hidden;-webkit-tap-highlight-color:transparent;background:#dde6e9;outline-offset:1px;font-size:12px;touch-action:none}
+.leaflet-tile,.leaflet-marker-icon,.leaflet-marker-shadow{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.leaflet-tile::selection{background:transparent}
+.leaflet-container img.leaflet-tile,.leaflet-container .leaflet-marker-pane img,.leaflet-container .leaflet-overlay-pane svg{max-width:none!important;max-height:none!important;width:auto;padding:0}
+.leaflet-container img.leaflet-tile{mix-blend-mode:plus-lighter}
+.leaflet-tile{filter:inherit;visibility:hidden}
+.leaflet-tile-loaded{visibility:inherit}
+.leaflet-zoom-box{width:0;height:0;z-index:800}
+.leaflet-pane{z-index:400}
+.leaflet-tile-pane{z-index:200}
+.leaflet-overlay-pane{z-index:400}
+.leaflet-shadow-pane{z-index:500}
+.leaflet-marker-pane{z-index:600}
+.leaflet-tooltip-pane{z-index:650}
+.leaflet-popup-pane{z-index:700}
+.leaflet-map-pane canvas{z-index:100}
+.leaflet-map-pane svg{z-index:200}
+.leaflet-control{position:relative;z-index:800;pointer-events:auto;float:left;clear:both}
+.leaflet-top,.leaflet-bottom{position:absolute;z-index:1000;pointer-events:none}
+.leaflet-top{top:0}.leaflet-right{right:0}.leaflet-bottom{bottom:0}.leaflet-left{left:0}
+.leaflet-right .leaflet-control{float:right}
+.leaflet-top .leaflet-control{margin-top:10px}.leaflet-bottom .leaflet-control{margin-bottom:0}
+.leaflet-left .leaflet-control{margin-left:10px}.leaflet-right .leaflet-control{margin-right:0}
+.leaflet-fade-anim .leaflet-popup{opacity:0;transition:opacity .2s linear}
+.leaflet-fade-anim .leaflet-map-pane .leaflet-popup{opacity:1}
+.leaflet-zoom-animated{transform-origin:0 0}
+svg.leaflet-zoom-animated{will-change:transform}
+.leaflet-zoom-anim .leaflet-zoom-animated{transition:transform .25s cubic-bezier(0,0,.25,1)}
+.leaflet-zoom-anim .leaflet-tile,.leaflet-pan-anim .leaflet-tile{transition:none}
+.leaflet-zoom-anim .leaflet-zoom-hide{visibility:hidden}
+.leaflet-interactive{cursor:pointer}
+.leaflet-grab{cursor:grab}
+.leaflet-dragging .leaflet-grab,.leaflet-dragging .leaflet-marker-draggable{cursor:move}
+.leaflet-marker-icon,.leaflet-marker-shadow,.leaflet-image-layer,.leaflet-pane>svg path,.leaflet-tile-container{pointer-events:none}
+.leaflet-marker-icon.leaflet-interactive,.leaflet-image-layer.leaflet-interactive,.leaflet-pane>svg path.leaflet-interactive{pointer-events:auto}
+.leaflet-bar{box-shadow:0 1px 5px rgba(0,0,0,.4);border-radius:10px;overflow:hidden}
+.leaflet-bar a{background:#fff;border-bottom:1px solid #ccc;width:40px;height:40px;line-height:40px;display:block;text-align:center;text-decoration:none;color:#10232E;font:700 22px/40px system-ui,sans-serif}
+.leaflet-bar a:last-child{border-bottom:none}
+.leaflet-bar a.leaflet-disabled{color:#bbb}
+.leaflet-control-zoom-in,.leaflet-control-zoom-out{text-indent:0}
+.leaflet-control-attribution{background:rgba(255,255,255,.85);margin:0;padding:0 6px;color:#333;font-size:10px;line-height:1.5}
+.leaflet-control-attribution a{color:#0B5D8A;text-decoration:none}
+.leaflet-attribution-flag{display:none!important}
+.leaflet-popup{position:absolute;text-align:center;margin-bottom:20px}
+.leaflet-popup-content-wrapper{padding:1px;text-align:left;border-radius:14px;background:#fff;box-shadow:0 3px 14px rgba(0,0,0,.35)}
+.leaflet-popup-content{margin:12px 16px 12px 14px;line-height:1.3;min-height:1px}
+.leaflet-popup-content p{margin:0}
+.leaflet-popup-tip-container{width:40px;height:20px;position:absolute;left:50%;margin-top:-1px;margin-left:-20px;overflow:hidden;pointer-events:none}
+.leaflet-popup-tip{width:17px;height:17px;padding:1px;margin:-10px auto 0;pointer-events:auto;transform:rotate(45deg);background:#fff;box-shadow:0 3px 14px rgba(0,0,0,.35)}
+.leaflet-container a.leaflet-popup-close-button{position:absolute;top:0;right:0;border:none;text-align:center;width:28px;height:28px;font:18px/28px system-ui,sans-serif;color:#51616C;text-decoration:none;background:transparent}
+.leaflet-div-icon{background:transparent;border:0}
+
+.scanbtn{display:flex;align-items:center;gap:14px;padding:16px;border:0;border-radius:18px;background:var(--P);color:#fff;text-align:left;width:100%;box-shadow:0 6px 18px rgba(11,93,138,.28)}
+.scanbtn:active{transform:scale(.98)}
+.scanbtn .ico{width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.scanwrap{flex:1;min-height:0;display:flex;flex-direction:column;background:#0A1116;color:#fff}
+.scanbar{display:flex;align-items:center;gap:6px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top))}
+.scanslot{position:relative;flex:1;min-height:0;overflow:hidden;background:#000}
+.scanslot video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame{position:absolute;left:50%;top:46%;width:236px;height:236px;transform:translate(-50%,-50%);border-radius:26px;box-shadow:0 0 0 9999px rgba(0,0,0,.45);border:3px solid rgba(255,255,255,.92);overflow:hidden}
+.frame i{position:absolute;left:10px;right:10px;height:2px;background:#5FD0FF;box-shadow:0 0 10px #5FD0FF;animation:scanline 2s ease-in-out infinite}
+@keyframes scanline{0%,100%{top:12px}50%{top:218px}}
+.scanhint{position:absolute;left:16px;right:16px;bottom:18px;text-align:center;font-size:14px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.8)}
+.scanpanel{padding:14px 16px;padding-bottom:max(16px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.scanmsg{padding:10px 12px;border-radius:12px;font-size:14px;font-weight:600;line-height:1.4}
+.scanmsg.error{background:#4A1D19;color:#FFD9D4}
+.scanmsg.info{background:#16323F;color:#D6ECF7}
+.btnw{min-height:50px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;padding:0 10px}
+.btnw[aria-pressed="true"]{background:#FFF3C4;color:#10232E}
+.qrbox svg{box-shadow:0 0 0 1px var(--line)}
+.labelwrap{position:absolute;inset:0;z-index:45;background:var(--bg);display:flex;flex-direction:column}
+.labelbar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;padding-top:max(10px,env(safe-area-inset-top))}
+.labels{flex:1;overflow-y:auto;padding:12px 20px 24px;display:grid;gap:14px;align-content:start}
+.labelcard{background:#fff;color:#10232E;border:2px dashed #8FA6B3;border-radius:16px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;break-inside:avoid;page-break-inside:avoid}
+@media print{
+  .phone:has(.labelwrap)>:not(.labelwrap){display:none!important}
+  .labelwrap{position:static;background:#fff}
+  .labelbar{display:none!important}
+  .labels{overflow:visible;grid-template-columns:repeat(2,1fr);padding:0}
+  body{background:#fff;display:block;padding:0}
+  .phone{width:auto!important;height:auto!important;max-height:none!important;box-shadow:none!important;border-radius:0!important;overflow:visible}
+  .scroll{overflow:visible}
+  nav.tabs,.back,.noprint,.toast,.notif{display:none!important}
+}
+</style>
+</head>
+<body>
+<div id="app" class="phone"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script>
+/* Generador de códigos QR: QRCode for JavaScript, (c) 2009 Kazuhiko Arase, licencia MIT (versión incluida en qrcode-terminal). */
+var AquaQR = (function () {
+  var defs = {}, cache = {};
+  function req(name) { name = name.replace(/^\.\//, '').replace(/\.js$/, ''); if (cache[name]) return cache[name].exports; var m = cache[name] = { exports: {} }; defs[name](m, m.exports, req); return m.exports; }
+  defs['QR8bitByte'] = function (module, exports, require) {
+var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+  };
+  defs['QRBitBuffer'] = function (module, exports, require) {
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+  };
+  defs['QRErrorCorrectLevel'] = function (module, exports, require) {
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+  };
+  defs['QRMaskPattern'] = function (module, exports, require) {
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+  };
+  defs['QRMath'] = function (module, exports, require) {
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+  };
+  defs['QRMode'] = function (module, exports, require) {
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+  };
+  defs['QRPolynomial'] = function (module, exports, require) {
+var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+  };
+  defs['QRRSBlock'] = function (module, exports, require) {
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+  };
+  defs['QRUtil'] = function (module, exports, require) {
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+  };
+  defs['index'] = function (module, exports, require) {
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+  };
+  var QRCode = req('index'), Level = req('QRErrorCorrectLevel');
+  return function (text) {
+    var q = new QRCode(-1, Level.M); q.addData(text); q.make();
+    var n = q.getModuleCount(), rows = [];
+    for (var r = 0; r < n; r++) { var row = []; for (var c = 0; c < n; c++) row.push(q.isDark(r, c)); rows.push(row); }
+    return rows;
+  };
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var P = '#0B5D8A';
+  var DKEY = 'aquaalerta-hn-datos-v2';
+  var OLD_TANKS_KEY = 'aquaalerta-hn-tanques-v1';
+  var SPS = [15.4950, -88.0300];
+
+  // ---------- Íconos ----------
+  function ic(d, size, extra) {
+    return '<svg aria-hidden="true" width="' + (size || 22) + '" height="' + (size || 22) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"' + (extra || '') + '>' + d + '</svg>';
+  }
+  var I = {
+    drop: '<path d="M12 2.7c3.6 4.3 6 7.6 6 10.8a6 6 0 0 1-12 0c0-3.2 2.4-6.5 6-10.8z"/><path d="M9 14.5a3 3 0 0 0 3 3"/>',
+    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/>',
+    tank: '<ellipse cx="12" cy="5" rx="7" ry="2.5"/><path d="M5 5v14c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5V5"/><path d="M5 12c0 1.4 3.1 2.5 7 2.5s7-1.1 7-2.5"/>',
+    bell: '<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+    clip: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',
+    chart: '<path d="M5 20V11M11 20V5M17 20v-6M3 20h18"/>',
+    sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+    back: '<path d="M15 5l-7 7 7 7"/>',
+    next: '<path d="M9 5l7 7-7 7"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
+    x: '<path d="M6 6l12 12M18 6 6 18"/>',
+    warn: '<path d="M12 3 2.5 20h19z"/><path d="M12 10v4M12 17h.01"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.5L16 9.5"/>',
+    tick: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    camera: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+    image: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M3 16l5-5 4 4 3-3 6 6"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    pin: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    locate: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="8"/>',
+    route: '<path d="M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM18 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/><path d="M8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/>',
+    qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4"/>',
+    scan: '<path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 12h10"/>',
+    torch: '<path d="M8 2h8l-1 6H9zM9 8h6v3l-1 11h-4L9 11z"/>',
+    keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+    edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+    trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+    download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',
+    print: '<path d="M7 9V4h10v5M7 17H5v-6h14v6h-2M7 14h10v6H7z"/>'
+  };
+
+  // ---------- Tiempo y distancia ----------
+  var M = 6e4, H = 36e5, D = 864e5;
+  function clock(ts) { return new Date(ts).toLocaleTimeString('es-HN', { hour: 'numeric', minute: '2-digit' }); }
+  function fmtTime(ts) {
+    var d = new Date(ts), n = new Date(), diff = (n - d) / M;
+    if (diff < 1) return 'Ahora';
+    if (diff < 60) return 'Hace ' + Math.floor(diff) + ' min';
+    var y = new Date(n); y.setDate(n.getDate() - 1);
+    if (d.toDateString() === n.toDateString()) return 'Hoy, ' + clock(ts);
+    if (d.toDateString() === y.toDateString()) return 'Ayer, ' + clock(ts);
+    return d.toLocaleDateString('es-HN', { day: 'numeric', month: 'short' }) + ', ' + clock(ts);
+  }
+  function fmtDur(ms) {
+    if (!(ms > 0)) return 'Sin datos';
+    var h = Math.floor(ms / H), m = Math.round((ms % H) / M);
+    if (m === 60) { h++; m = 0; }
+    return h ? h + ' h ' + (m ? m + ' min' : '') : m + ' min';
+  }
+  function km(a, b) {
+    var R = 6371, r = Math.PI / 180;
+    var dLat = (b.lat - a.lat) * r, dLng = (b.lng - a.lng) * r;
+    var x = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+  }
+  function fmtKm(k) { return k < 1 ? Math.round(k * 1000) + ' m' : (k < 10 ? k.toFixed(1) : Math.round(k)) + ' km'; }
+  function hasLoc(t) { return t && typeof t.lat === 'number' && typeof t.lng === 'number'; }
+  function gmaps(lat, lng) { return 'https://www.google.com/maps/search/?api=1&query=' + lat + ',' + lng; }
+  function gdir(lat, lng) { return 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lng; }
+
+  // ---------- Datos iniciales ----------
+  function sampleData() {
+    var n = Date.now();
+    var tanks = [
+      { id: 't1', name: 'Tanque Rivera Hernández', zone: 'Rivera Hernández', lat: 15.4862, lng: -87.9712, capacity: 800, level: 78, status: 'Normal', inflow: 42, outflow: 38, days: 45, hist: [80, 80, 79, 79, 78, 79, 78, 78, 78, 77, 78, 78] },
+      { id: 't2', name: 'Tanque Chamelecón', zone: 'Chamelecón', lat: 15.4203, lng: -88.0121, capacity: 600, level: 41, status: 'Fuga', inflow: 30, outflow: 52, days: 60, hist: [72, 70, 67, 64, 61, 58, 55, 52, 49, 46, 43, 41] },
+      { id: 't3', name: 'Tanque Colonia Satélite', zone: 'Satélite', lat: 15.5318, lng: -88.0412, capacity: 500, level: 64, status: 'Mantenimiento', inflow: 36, outflow: 35, days: 192, hist: [66, 65, 65, 66, 65, 64, 65, 64, 64, 65, 64, 64] },
+      { id: 't4', name: 'Tanque Cofradía', zone: 'Cofradía', lat: 15.4091, lng: -88.1527, capacity: 400, level: 88, status: 'Normal', inflow: 40, outflow: 37, days: 30, hist: [86, 86, 87, 87, 88, 88, 87, 88, 88, 89, 88, 88] },
+      { id: 't5', name: 'Tanque Barrio Medina', zone: 'Barrio Medina', lat: 15.5071, lng: -88.0163, capacity: 350, level: 57, status: 'Normal', inflow: 33, outflow: 31, days: 2, hist: [52, 52, 53, 54, 54, 55, 55, 56, 56, 57, 57, 57] },
+      { id: 't6', name: 'Tanque Colonia Trejo', zone: 'Colonia Trejo', lat: 15.5203, lng: -88.0318, capacity: 450, level: 72, status: 'Mantenimiento', inflow: 38, outflow: 36, days: 181, hist: [73, 73, 72, 72, 73, 72, 72, 71, 72, 72, 72, 72] }
+    ];
+    var FUGA = 'Sale más agua de la que entra y el nivel baja.', MANT = 'Superó el tiempo máximo sin mantenimiento.';
+    var alerts = [
+      { id: 'a1', type: 'Fuga', tankId: 't2', desc: FUGA, ts: n - 12 * M, status: 'Nueva' },
+      { id: 'a2', type: 'Mantenimiento', tankId: 't3', desc: MANT, ts: n - 5 * H, status: 'Nueva' },
+      { id: 'a4', type: 'Mantenimiento', tankId: 't6', desc: MANT, ts: n - 7 * H, status: 'Orden creada' },
+      { id: 'a3', type: 'Fuga', tankId: 't5', desc: 'El nivel bajó sin consumo que lo explique.', ts: n - D - 2 * H, status: 'Resuelta' },
+      { id: 'h1', type: 'Fuga', tankId: 't2', desc: FUGA, ts: n - 9 * D, status: 'Resuelta' },
+      { id: 'h2', type: 'Nivel bajo', tankId: 't1', desc: 'El nivel bajó del mínimo configurado (25 %).', ts: n - 16 * D, status: 'Resuelta' },
+      { id: 'h3', type: 'Mantenimiento', tankId: 't4', desc: MANT, ts: n - 23 * D, status: 'Resuelta' },
+      { id: 'h4', type: 'Fuga', tankId: 't3', desc: FUGA, ts: n - 41 * D, status: 'Resuelta' },
+      { id: 'h5', type: 'Fuga', tankId: 't2', desc: FUGA, ts: n - 58 * D, status: 'Resuelta' },
+      { id: 'h6', type: 'Mantenimiento', tankId: 't6', desc: MANT, ts: n - 75 * D, status: 'Resuelta' }
+    ];
+    function closed(id, num, alertId, hours, note) {
+      var a = alerts.filter(function (x) { return x.id === alertId; })[0];
+      return { id: id, num: num, alertId: alertId, tankId: a.tankId, type: orderType(a.type), ts: a.ts + 15 * M, step: 2, note: note, photos: [], closedTs: a.ts + hours * H, closedBy: 'UMAPS' };
+    }
+    var orders = [
+      { id: 'o2', num: 102, alertId: 'a4', tankId: 't6', type: 'Dar mantenimiento', ts: n - 7 * H + 10 * M, step: 1, note: '', photos: [] },
+      closed('o1', 101, 'a3', 4, 'Se cambió el empaque de la válvula de salida.'),
+      closed('o96', 100, 'h1', 5, 'Se reparó la tubería de salida.'),
+      closed('o95', 99, 'h2', 3.5, 'Se abrió la válvula de llenado.'),
+      closed('o94', 98, 'h3', 26, 'Limpieza y revisión general.'),
+      closed('o93', 97, 'h4', 6, 'Se selló una grieta en la base.'),
+      closed('o92', 96, 'h5', 4, 'Se cambió la válvula de flote.'),
+      closed('o91', 95, 'h6', 30, 'Mantenimiento preventivo completo.')
+    ];
+    tanks.forEach(function (t, i) { t.code = codeFor(i + 1); });
+    return { tanks: tanks, alerts: alerts, orders: orders, seq: 10, num: 103, codeSeq: tanks.length };
+  }
+  function orderType(alertType) {
+    return alertType === 'Fuga' ? 'Reparar fuga' : (alertType === 'Nivel bajo' ? 'Revisar nivel bajo' : 'Dar mantenimiento');
+  }
+  function codeFor(n) { return 'TQ-' + ('00' + n).slice(-3); }
+  function defaultTh() { return { min: 25, diff: 8, days: 180 }; }
+
+  function freshSession() {
+    return {
+      screen: 'login', back: 'tanques', inst: '', emp: '', pass: '', loginError: '',
+      sel: null, filter: 'todos', sector: 'todos', q: '', view: 'lista', near: false,
+      closing: null, note: '', photoData: [],
+      period: 'mes', zone: 'todas', thTank: null,
+      editId: null, regName: '', regZone: '', regNewZone: '', regCap: '', regLat: null, regLng: null, regError: '',
+      mapBase: 'calles', me: null, locating: false, scanMsg: null, scanManual: false, scanCode: '', label: null,
+      toast: '', notif: null, confirmBox: null, viewPhoto: null
+    };
+  }
+
+  // Carga lo guardado en el dispositivo (o los datos de ejemplo la primera vez)
+  function load() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem(DKEY)); } catch (e) {}
+    var base;
+    if (saved && Array.isArray(saved.tanks)) {
+      base = saved;
+    } else {
+      base = sampleData();
+      // tanques registrados con la versión anterior
+      try {
+        var old = JSON.parse(localStorage.getItem(OLD_TANKS_KEY));
+        if (Array.isArray(old)) old.forEach(function (c) {
+          base.tanks.push({ id: c.id, name: c.name, zone: c.zone, capacity: c.capacity || null, by: c.by, date: c.date, custom: true, lat: null, lng: null, level: 75, status: 'Normal', inflow: 35, outflow: 33, days: 0, hist: [75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75, 75] });
+        });
+        localStorage.removeItem(OLD_TANKS_KEY);
+      } catch (e) {}
+      try { localStorage.removeItem('aquaalerta-hn-v1'); } catch (e) {}
+    }
+    var prefersDark = false;
+    try { prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches; } catch (e) {}
+    var th = base.th || {};
+    base.tanks.forEach(function (x) { if (!th[x.id]) th[x.id] = defaultTh(); });
+    var cs = base.codeSeq || 0;
+    base.tanks.forEach(function (x) { var m = /^TQ-(\d+)$/.exec(x.code || ''); if (m) cs = Math.max(cs, Number(m[1])); });
+    base.tanks.forEach(function (x) { if (!x.code) x.code = codeFor(++cs); });
+    base.codeSeq = cs;
+    return Object.assign(freshSession(), {
+      tanks: base.tanks, alerts: base.alerts || [], orders: base.orders || [],
+      seq: base.seq || 10, num: base.num || 103, th: th,
+      notifs: base.notifs || { fugas: true, mant: true, ordenes: true },
+      dark: typeof base.dark === 'boolean' ? base.dark : prefersDark,
+      codeSeq: base.codeSeq || 0
+    });
+  }
+
+  var S = load();
+  var toastT, notifT, warnedQuota = false;
+
+  function persist() {
+    var data = { tanks: S.tanks, alerts: S.alerts, orders: S.orders, seq: S.seq, num: S.num, th: S.th, notifs: S.notifs, dark: S.dark, codeSeq: S.codeSeq };
+    try { localStorage.setItem(DKEY, JSON.stringify(data)); return true; }
+    catch (e) {
+      if (!warnedQuota) { warnedQuota = true; setTimeout(function () { toast('La memoria del navegador está llena: algunas fotos no se guardaron'); }, 400); }
+      return false;
+    }
+  }
+
+  // ---------- Utilidades ----------
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function tank(id) { return S.tanks.filter(function (x) { return x.id === id; })[0] || { id: id, name: '(tanque eliminado)', zone: '—', level: 0, status: 'Normal', inflow: 0, outflow: 0, days: 0, hist: [] }; }
+  function norm(x) { return String(x).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function tagClass(type) { return type === 'Nivel bajo' ? 't-Bajo' : ('t-' + type); }
+  var STEPS = ['Pendiente', 'En atención', 'Cerrada'];
+  var STATUS_COL = { Normal: '#17663D', Fuga: '#B42318', Mantenimiento: '#B86A00' };
+  function set(patch) { Object.assign(S, patch); render(); }
+  function go(screen, extra) {
+    Object.assign(S, { screen: screen, notif: null, confirmBox: null }, extra || {});
+    render();
+    var sc = document.querySelector('.scroll'); if (sc) sc.scrollTop = 0;
+  }
+  function toast(msg) {
+    S.toast = msg; render();
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { S.toast = ''; render(); }, 3000);
+  }
+  function vibrate(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+
+  // ---------- Alertas y notificaciones ----------
+  function addAlert(tankId, type, desc) {
+    var a = { id: 'a' + S.seq++, type: type, tankId: tankId, desc: desc, ts: Date.now(), status: 'Nueva' };
+    S.alerts = [a].concat(S.alerts);
+    persist();
+    var key = type === 'Mantenimiento' ? 'mant' : 'fugas';
+    if (S.notifs[key]) {
+      var tk = tank(tankId);
+      var text = (type === 'Fuga' ? 'Posible fuga en ' : (type === 'Nivel bajo' ? 'Nivel bajo en ' : 'Mantenimiento pendiente en ')) + tk.name + '. Toca para revisar';
+      S.notif = { tankId: tankId, text: text };
+      vibrate([150, 80, 150]);
+      systemNotify('AquaAlerta HN', text);
+      clearTimeout(notifT);
+      notifT = setTimeout(function () { S.notif = null; render(); }, 7000);
+    }
+    return a;
+  }
+  function systemNotify(title, body) {
+    try {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
+        navigator.serviceWorker.ready.then(function (reg) { reg.showNotification(title, { body: body, icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [150, 80, 150] }); });
+      } else { new Notification(title, { body: body }); }
+    } catch (e) {}
+  }
+
+  // ---------- Órdenes ----------
+  function createOrder(tankId) {
+    var tk = tank(tankId);
+    var nuevas = S.alerts.filter(function (a) { return a.tankId === tankId && a.status === 'Nueva'; });
+    var prio = { Fuga: 0, Mantenimiento: 1, 'Nivel bajo': 2 };
+    nuevas.sort(function (a, b) { return prio[a.type] - prio[b.type]; });
+    var al = nuevas[0];
+    var kind = (tk.status === 'Fuga' && (!al || al.type !== 'Fuga')) ? 'Fuga' : (al ? al.type : tk.status);
+    S.orders = [{ id: 'o' + S.seq++, num: S.num++, alertId: al ? al.id : null, tankId: tankId, type: orderType(kind), ts: Date.now(), step: 0, note: '', photos: [], createdBy: who() }].concat(S.orders);
+    S.alerts = S.alerts.map(function (a) { return (a.tankId === tankId && a.status === 'Nueva') ? Object.assign({}, a, { status: 'Orden creada' }) : a; });
+    persist(); toast('Orden de trabajo creada');
+  }
+  function who() { return (S.inst || 'UMAPS') + (S.emp ? ' · empleado ' + S.emp : ''); }
+  function nextStep(id) {
+    var o = S.orders.filter(function (x) { return x.id === id; })[0];
+    if (!o) return;
+    if (o.step === 0) {
+      S.orders = S.orders.map(function (x) { return x.id === id ? Object.assign({}, x, { step: 1, startTs: Date.now() }) : x; });
+      persist(); toast('Atención iniciada. Se avisó a UMAPS');
+    } else {
+      go('cerrar', { closing: id, note: '', photoData: [] });
+    }
+  }
+  function confirmClose() {
+    var o = S.orders.filter(function (x) { return x.id === S.closing; })[0];
+    if (!o) { go('ordenes'); return; }
+    var tk = tank(o.tankId);
+    var oid = o.id;
+    S.orders = S.orders.map(function (x) { return x.id === oid ? Object.assign({}, x, { step: 2, note: S.note.trim() || 'Sin nota.', photos: S.photoData.slice(), closedTs: Date.now(), closedBy: who() }) : x; });
+    S.tanks = S.tanks.map(function (x) {
+      if (x.id !== o.tankId) return x;
+      if (o.type === 'Reparar fuga') return Object.assign({}, x, { status: 'Normal', outflow: Math.min(x.outflow, x.inflow - 3) });
+      if (o.type === 'Dar mantenimiento') return Object.assign({}, x, { status: 'Normal', days: 0 });
+      return x;
+    });
+    S.alerts = S.alerts.map(function (a) { return (a.tankId === o.tankId && a.status !== 'Resuelta') ? Object.assign({}, a, { status: 'Resuelta' }) : a; });
+    S.screen = 'ordenes'; S.closing = null; S.photoData = []; S.note = '';
+    persist(); toast('Orden cerrada. ' + tk.name + ' volvió a Normal');
+    // Guarda dónde se cerró la orden (evidencia), si el teléfono lo permite
+    getPosition(function (pos) {
+      S.orders = S.orders.map(function (x) { return x.id === oid ? Object.assign({}, x, { closeLoc: pos }) : x; });
+      persist(); render();
+    }, function () {}, true);
+  }
+
+  // ---------- Ubicación (GPS) ----------
+  function getPosition(ok, fail, quiet) {
+    if (!navigator.geolocation) { if (!quiet) toast('Este dispositivo no permite obtener la ubicación'); fail && fail(); return; }
+    navigator.geolocation.getCurrentPosition(function (p) {
+      ok({ lat: p.coords.latitude, lng: p.coords.longitude, acc: Math.round(p.coords.accuracy || 0) });
+    }, function (err) {
+      if (!quiet) toast(err && err.code === 1 ? 'Permiso de ubicación denegado. Actívalo en el navegador para usar el GPS.' : 'No se pudo obtener tu ubicación. Revisa que el GPS esté encendido.');
+      fail && fail(err);
+    }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 20000 });
+  }
+  function locateMe(then) {
+    S.locating = true; render();
+    getPosition(function (pos) {
+      S.me = pos; S.locating = false;
+      render();
+      then && then(pos);
+    }, function () { S.locating = false; render(); });
+  }
+
+  // ---------- Cámara y fotos ----------
+  function compress(file, cb) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      var max = 960, w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, max / Math.max(w, h));
+      var c = document.createElement('canvas');
+      c.width = Math.round(w * k); c.height = Math.round(h * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      try { cb(c.toDataURL('image/jpeg', 0.7)); } catch (e) { cb(null); }
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); cb(null); };
+    img.src = url;
+  }
+  function addPhotos(files) {
+    var room = 6 - S.photoData.length;
+    var list = Array.prototype.slice.call(files || [], 0, Math.max(0, room));
+    if (!list.length) { if (room <= 0) toast('Máximo 6 fotos por orden'); return; }
+    var pending = list.length;
+    list.forEach(function (f) {
+      compress(f, function (data) {
+        if (data) S.photoData = S.photoData.concat([data]);
+        if (--pending === 0) { render(); toast(list.length === 1 ? 'Foto agregada' : list.length + ' fotos agregadas'); }
+      });
+    });
+  }
+
+  // ---------- Mapa (Leaflet + OpenStreetMap / satélite) ----------
+  var MAP = { el: null, map: null, layer: null, base: {}, key: null, tileErrors: 0, errEl: null, mode: null };
+  function ensureMap(slot) {
+    if (MAP.map) { slot.appendChild(MAP.el); return; }
+    MAP.el = document.createElement('div');
+    MAP.el.className = 'lmap';
+    slot.appendChild(MAP.el);
+    MAP.map = L.map(MAP.el, { zoomControl: true, attributionControl: true, tap: true }).setView(SPS, 12);
+    MAP.map.attributionControl.setPrefix(false);
+    MAP.base.calles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' });
+    MAP.base.sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Imágenes © Esri' });
+    MAP.base.labels = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19 });
+    [MAP.base.calles, MAP.base.sat].forEach(function (l) {
+      l.on('tileerror', function () {
+        MAP.tileErrors++;
+        if (MAP.tileErrors > 3 && !MAP.errEl) {
+          MAP.errEl = document.createElement('div');
+          MAP.errEl.className = 'maperr';
+          MAP.errEl.textContent = 'No se pudo cargar el mapa. Revisa tu conexión a internet o abre la app desde su enlace.';
+          MAP.el.appendChild(MAP.errEl);
+        }
+      });
+      l.on('tileload', function () { if (MAP.errEl) { MAP.errEl.remove(); MAP.errEl = null; MAP.tileErrors = 0; } });
+    });
+    MAP.layer = L.layerGroup().addTo(MAP.map);
+    MAP.map.on('click', function (e) { if (MAP.mode === 'pick') setPick(e.latlng.lat, e.latlng.lng, false); });
+  }
+  function setBase() {
+    var want = S.mapBase === 'sat' ? ['sat', 'labels'] : ['calles'];
+    ['calles', 'sat', 'labels'].forEach(function (k) {
+      var on = want.indexOf(k) !== -1, has = MAP.map.hasLayer(MAP.base[k]);
+      if (on && !has) MAP.base[k].addTo(MAP.map);
+      if (!on && has) MAP.map.removeLayer(MAP.base[k]);
+    });
+  }
+  function pinIcon(t, extra) {
+    var col = STATUS_COL[t.status] || P;
+    return L.divIcon({
+      className: 'leaflet-div-icon',
+      html: '<div class="tkpin ' + (extra || '') + '"><b style="border-color:' + col + '">' + t.level + ' %</b><i style="border-top-color:' + col + '"></i></div>',
+      iconSize: [60, 34], iconAnchor: [30, 34], popupAnchor: [0, -32]
+    });
+  }
+  function tankPopup(t) {
+    var el = document.createElement('div');
+    el.className = 'pop';
+    el.innerHTML = '<strong>' + esc(t.name) + '</strong><span>' + esc(t.zone) + ' · Nivel ' + t.level + ' % · ' + t.status + '</span>' +
+      (S.me ? '<span>A ' + fmtKm(km(S.me, t)) + ' de ti</span>' : '') + '<button type="button">Ver detalle</button>';
+    el.querySelector('button').addEventListener('click', function () { go('detalle', { sel: t.id, back: S.screen }); });
+    return el;
+  }
+  function drawLayers(mode) {
+    MAP.layer.clearLayers();
+    if (mode === 'tanks') {
+      filteredTanks().filter(hasLoc).forEach(function (t) {
+        L.marker([t.lat, t.lng], { icon: pinIcon(t), title: t.name, riseOnHover: true }).bindPopup(tankPopup(t)).addTo(MAP.layer);
+      });
+    } else if (mode === 'detail') {
+      var d = tank(S.sel);
+      if (hasLoc(d)) L.marker([d.lat, d.lng], { icon: pinIcon(d, 'sel'), title: d.name }).addTo(MAP.layer);
+    } else if (mode === 'pick') {
+      S.tanks.filter(function (t) { return hasLoc(t) && t.id !== S.editId; }).forEach(function (t) {
+        L.marker([t.lat, t.lng], { icon: pinIcon(t, 'faded'), interactive: false }).addTo(MAP.layer);
+      });
+      if (typeof S.regLat === 'number') {
+        var pm = L.marker([S.regLat, S.regLng], {
+          draggable: true, title: 'Ubicación del tanque',
+          icon: L.divIcon({ className: 'leaflet-div-icon', html: '<div class="tkpin"><b style="border-color:' + P + '">Aquí</b><i style="border-top-color:' + P + '"></i></div>', iconSize: [60, 34], iconAnchor: [30, 34] })
+        });
+        pm.on('dragend', function (e) { var ll = e.target.getLatLng(); setPick(ll.lat, ll.lng, false); });
+        pm.addTo(MAP.layer);
+      }
+    }
+    if (S.me) {
+      L.circle([S.me.lat, S.me.lng], { radius: Math.min(S.me.acc || 30, 500), color: '#1A73E8', weight: 1, fillColor: '#1A73E8', fillOpacity: 0.12, interactive: false }).addTo(MAP.layer);
+      L.circleMarker([S.me.lat, S.me.lng], { radius: 8, color: '#FFFFFF', weight: 3, fillColor: '#1A73E8', fillOpacity: 1, interactive: false }).addTo(MAP.layer);
+    }
+  }
+  function fitMap(mode) {
+    if (mode === 'tanks') {
+      var pts = filteredTanks().filter(hasLoc).map(function (t) { return [t.lat, t.lng]; });
+      if (S.me) pts.push([S.me.lat, S.me.lng]);
+      if (pts.length > 1) MAP.map.fitBounds(pts, { padding: [40, 40], maxZoom: 15 });
+      else if (pts.length === 1) MAP.map.setView(pts[0], 15);
+      else MAP.map.setView(SPS, 12);
+    } else if (mode === 'detail') {
+      var d = tank(S.sel);
+      MAP.map.setView(hasLoc(d) ? [d.lat, d.lng] : SPS, hasLoc(d) ? 16 : 12);
+    } else if (mode === 'pick') {
+      if (typeof S.regLat === 'number') MAP.map.setView([S.regLat, S.regLng], 17);
+      else if (S.me) MAP.map.setView([S.me.lat, S.me.lng], 16);
+      else MAP.map.setView(SPS, 12);
+    }
+  }
+  function mountMap() {
+    var slot = document.getElementById('map-slot');
+    if (!slot) return;
+    var mode = slot.getAttribute('data-mode');
+    if (typeof window.L === 'undefined') {
+      slot.innerHTML = '<div class="mapmsg">' + ic(I.pin, 28) + '<span>El mapa necesita conexión a internet.</span>' +
+        (mode === 'pick' ? '<span class="xs">Puedes usar el botón «Usar mi ubicación» para guardar la posición.</span>' : '') + '</div>';
+      return;
+    }
+    ensureMap(slot);
+    MAP.mode = mode;
+    if (mode === 'pick') { var h = document.createElement('div'); h.className = 'pickhint'; h.textContent = 'Toca el mapa o arrastra el marcador'; slot.appendChild(h); }
+    setBase();
+    MAP.map.invalidateSize(false);
+    drawLayers(mode);
+    var key = mode + '|' + (mode === 'detail' ? S.sel : '') + '|' + (mode === 'pick' ? (S.editId || 'nuevo') : S.filter + S.sector + S.q);
+    if (MAP.key !== key) { MAP.key = key; fitMap(mode); }
+  }
+  function setPick(lat, lng, center) {
+    S.regLat = Math.round(lat * 1e6) / 1e6; S.regLng = Math.round(lng * 1e6) / 1e6;
+    var el = document.getElementById('pick-coords');
+    if (el) el.innerHTML = pickText();
+    if (S.regError) { S.regError = ''; var al = app.querySelector('.scroll [role="alert"]'); if (al) al.remove(); }
+    if (MAP.map && MAP.mode === 'pick') { drawLayers('pick'); if (center) MAP.map.setView([S.regLat, S.regLng], 17); }
+  }
+  function pickText() {
+    if (typeof S.regLat !== 'number') return 'Sin ubicación marcada';
+    return 'Ubicación: ' + S.regLat.toFixed(5) + ', ' + S.regLng.toFixed(5) + ' · <a href="' + gmaps(S.regLat, S.regLng) + '" target="_blank" rel="noopener">Ver en Google Maps</a>';
+  }
+
+  // ---------- Códigos QR de los tanques ----------
+  var QR_CACHE = {};
+  function qrSvg(text, title) {
+    if (typeof AquaQR !== 'function') return '<div class="xs muted">QR no disponible</div>';
+    if (!QR_CACHE[text]) {
+      var m = AquaQR(text), n = m.length, q = 4, size = n + q * 2, d = '';
+      for (var r = 0; r < n; r++) for (var c = 0; c < n; c++) if (m[r][c]) d += 'M' + (c + q) + ' ' + (r + q) + 'h1v1h-1z';
+      QR_CACHE[text] = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + size + ' ' + size + '" shape-rendering="crispEdges" style="width:100%;height:auto;display:block;background:#fff;border-radius:8px"><path fill="#000" d="' + d + '"/></svg>';
+    }
+    return QR_CACHE[text].replace('<svg ', '<svg role="img" aria-label="' + esc(title || 'Código QR') + '" ');
+  }
+  function tankLink(t) {
+    var base = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : 'https://aquaalerta.app/';
+    return base + '#tanque-' + t.code;
+  }
+  function parseCode(text) {
+    var t = String(text || '').trim();
+    var m = t.match(/tanque-([A-Za-z]{2}-?\d+)/i) || t.match(/^(?:AQUA(?:ALERTA)?:)?\s*([A-Za-z]{2}\s*-?\s*\d+)$/i);
+    if (!m) return null;
+    var c = m[1].toUpperCase().replace(/\s/g, ''), d = c.match(/^([A-Z]{2})-?(\d+)$/);
+    return d ? d[1] + '-' + ('00' + Number(d[2])).slice(-3) : c;
+  }
+  function findByCode(code) { return S.tanks.filter(function (x) { return x.code === code; })[0]; }
+  function hashCode() { var m = /^#tanque-(.+)$/.exec(location.hash || ''); return m ? parseCode('tanque-' + m[1]) : null; }
+  var pendingCode = hashCode();
+  function afterLogin() {
+    if (pendingCode) {
+      var t = findByCode(pendingCode); pendingCode = null;
+      if (t) { go('detalle', { sel: t.id, back: 'inicio', loginError: '' }); toast('Tanque escaneado: ' + t.name); return; }
+    }
+    go('inicio', { loginError: '' });
+  }
+
+  // ---------- Escáner (cámara + lector de QR) ----------
+  var SCAN = { stream: null, video: null, raf: 0, detector: undefined, busy: false, last: 0, canvas: null, track: null, torch: false, torchAvail: false, lastBad: '' };
+  var JSQR_URL = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+  function loadJsQR() {
+    return new Promise(function (ok) {
+      if (window.jsQR) return ok(true);
+      var sc = document.createElement('script');
+      sc.src = JSQR_URL; sc.onload = function () { ok(!!window.jsQR); }; sc.onerror = function () { ok(false); };
+      document.head.appendChild(sc);
+    });
+  }
+  function getDetector() {
+    if (SCAN.detector !== undefined) return Promise.resolve(SCAN.detector);
+    var p = ('BarcodeDetector' in window && BarcodeDetector.getSupportedFormats)
+      ? BarcodeDetector.getSupportedFormats().then(function (f) { return f.indexOf('qr_code') !== -1 ? new BarcodeDetector({ formats: ['qr_code'] }) : null; }).catch(function () { return null; })
+      : Promise.resolve(null);
+    return p.then(function (d) { SCAN.detector = d; return d ? d : loadJsQR().then(function () { return null; }); });
+  }
+  function decode(src, w, h) {
+    if (SCAN.detector) return SCAN.detector.detect(src).then(function (r) { return r && r[0] ? r[0].rawValue : null; }).catch(function () { return null; });
+    if (!window.jsQR || !w || !h) return Promise.resolve(null);
+    var k = Math.min(1, 800 / Math.max(w, h)), cw = Math.round(w * k), ch = Math.round(h * k);
+    var c = SCAN.canvas || (SCAN.canvas = document.createElement('canvas'));
+    c.width = cw; c.height = ch;
+    var ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(src, 0, 0, cw, ch);
+    var r = window.jsQR(ctx.getImageData(0, 0, cw, ch).data, cw, ch, { inversionAttempts: 'attemptBoth' });
+    return Promise.resolve(r ? r.data : null);
+  }
+  function startScan() {
+    S.scanMsg = null; SCAN.lastBad = '';
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      S.scanMsg = { kind: 'error', text: 'Este navegador no permite abrir la cámara aquí. Usa «Foto del código» o escribe el código del tanque.' };
+      render(); return;
+    }
+    getDetector();
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false })
+      .then(function (stream) {
+        if (S.screen !== 'escanear') { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+        SCAN.stream = stream; SCAN.track = stream.getVideoTracks()[0];
+        if (!SCAN.video) {
+          var v = document.createElement('video');
+          v.setAttribute('playsinline', ''); v.setAttribute('aria-label', 'Vista de la cámara');
+          v.muted = true; v.autoplay = true; SCAN.video = v;
+        }
+        SCAN.video.srcObject = stream;
+        var caps = {};
+        try { caps = SCAN.track.getCapabilities ? SCAN.track.getCapabilities() : {}; } catch (e) {}
+        SCAN.torchAvail = !!caps.torch; SCAN.torch = false;
+        render(); loop();
+      })
+      .catch(function (err) {
+        S.scanMsg = { kind: 'error', text: err && err.name === 'NotAllowedError' ? 'No diste permiso para usar la cámara. Actívalo en el navegador, o usa «Foto del código».' : 'No se pudo abrir la cámara. Usa «Foto del código» o escribe el código.' };
+        render();
+      });
+  }
+  function stopScan() {
+    cancelAnimationFrame(SCAN.raf);
+    if (SCAN.stream) SCAN.stream.getTracks().forEach(function (t) { t.stop(); });
+    SCAN.stream = null; SCAN.track = null; SCAN.torch = false;
+    if (SCAN.video) { SCAN.video.srcObject = null; if (SCAN.video.parentNode) SCAN.video.parentNode.removeChild(SCAN.video); }
+  }
+  function loop() {
+    if (!SCAN.stream) return;
+    SCAN.raf = requestAnimationFrame(loop);
+    var v = SCAN.video, now = Date.now();
+    if (SCAN.busy || !v || v.readyState < 2 || now - SCAN.last < 220) return;
+    SCAN.last = now; SCAN.busy = true;
+    decode(v, v.videoWidth, v.videoHeight).then(function (text) { SCAN.busy = false; if (text && SCAN.stream) onScanned(text); });
+  }
+  function onScanned(text) {
+    var code = parseCode(text), t = code && findByCode(code);
+    if (t) {
+      vibrate(120); stopScan();
+      go('detalle', { sel: t.id, back: 'inicio', scanMsg: null, scanManual: false });
+      toast('Tanque escaneado: ' + t.name);
+      return;
+    }
+    if (text !== SCAN.lastBad) {
+      SCAN.lastBad = text; vibrate(40);
+      S.scanMsg = { kind: 'error', text: code ? 'El código ' + code + ' no pertenece a ningún tanque registrado.' : 'Ese código QR no es una etiqueta de AquaAlerta.' };
+      render();
+    }
+  }
+  function scanPhoto(file) {
+    if (!file) return;
+    S.scanMsg = { kind: 'info', text: 'Leyendo la foto…' }; render();
+    getDetector().then(function () {
+      var url = URL.createObjectURL(file), img = new Image();
+      img.onload = function () {
+        decode(img, img.naturalWidth, img.naturalHeight).then(function (text) {
+          URL.revokeObjectURL(url);
+          if (text) { SCAN.lastBad = ''; onScanned(text); return; }
+          S.scanMsg = { kind: 'error', text: (SCAN.detector || window.jsQR) ? 'No se encontró un código QR en la foto. Tómala más cerca y que salga enfocada.' : 'No se pudo leer la foto porque falta conexión a internet. Escribe el código del tanque.' };
+          render();
+        });
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); S.scanMsg = { kind: 'error', text: 'No se pudo abrir la foto.' }; render(); };
+      img.src = url;
+    });
+  }
+  function toggleTorch() {
+    if (!SCAN.track) return;
+    SCAN.torch = !SCAN.torch;
+    SCAN.track.applyConstraints({ advanced: [{ torch: SCAN.torch }] }).catch(function () { SCAN.torch = false; toast('No se pudo encender la linterna'); });
+    render();
+  }
+  function manualSearch() {
+    var code = parseCode(S.scanCode), t = code && findByCode(code);
+    if (t) { stopScan(); go('detalle', { sel: t.id, back: 'inicio', scanCode: '', scanMsg: null, scanManual: false }); toast('Tanque encontrado: ' + t.name); }
+    else { S.scanMsg = { kind: 'error', text: code ? 'No hay ningún tanque con el código ' + code + '.' : 'Escribe un código como TQ-001.' }; render(); }
+  }
+
+  // ---------- Pantallas ----------
+  function backBtn(label, action) {
+    return '<button type="button" class="back noprint" data-a="' + action + '">' + ic(I.back) + esc(label) + '</button>';
+  }
+  function alertCard(a, showStatus) {
+    var tk = tank(a.tankId);
+    var stColor = a.status === 'Nueva' ? 'var(--danger)' : (a.status === 'Resuelta' ? 'var(--ok)' : 'var(--link)');
+    var h = '<div class="card col g10">' +
+      '<div class="row between g8"><span class="tag ' + tagClass(a.type) + '">' + esc(a.type) + '</span><span class="xs muted">' + fmtTime(a.ts) + '</span></div>' +
+      '<button type="button" class="linkish" data-a="openTank" data-id="' + a.tankId + '"><span style="font-size:15px;font-weight:700">' + esc(tk.name) + '</span><span class="small muted" style="line-height:1.4">' + esc(a.desc) + '</span></button>';
+    if (showStatus) {
+      h += '<div class="row between g10"><span class="row g6 small" style="font-weight:700;color:' + stColor + '"><i aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:' + stColor + ';display:inline-block"></i>' + esc(a.status) + '</span>' +
+        (a.status === 'Nueva' ? '<button type="button" class="btn sm" data-a="createOrder" data-id="' + a.tankId + '">Crear orden de trabajo</button>' : '') + '</div>';
+    } else {
+      h += '<button type="button" class="btn sm" data-a="createOrder" data-id="' + a.tankId + '">Crear orden de trabajo</button>';
+    }
+    return h + '</div>';
+  }
+
+  function vLogin() {
+    return '<div class="scroll" style="gap:22px;padding-top:max(52px,env(safe-area-inset-top))">' +
+      '<div class="col g12" style="align-items:center;text-align:center">' +
+        '<div class="logo">' + ic(I.drop, 40, ' style="color:#fff"') + '</div>' +
+        '<h1 style="font-size:28px">AquaAlerta HN</h1>' +
+        '<p class="muted" style="font-size:15px;line-height:1.5;max-width:300px">Monitorea los tanques de agua y atiende fugas y mantenimiento a tiempo</p>' +
+      '</div>' +
+      '<div class="col g8"><span class="label">Institución</span>' +
+        '<div class="grid2" role="group" aria-label="Institución">' +
+          '<button type="button" class="inst' + (S.inst === 'UMAPS' ? ' on' : '') + '" aria-pressed="' + (S.inst === 'UMAPS') + '" data-a="inst" data-id="UMAPS" style="font-size:15px">UMAPS</button>' +
+          '<button type="button" class="inst' + (S.inst === 'Aguas de San Pedro' ? ' on' : '') + '" aria-pressed="' + (S.inst === 'Aguas de San Pedro') + '" data-a="inst" data-id="Aguas de San Pedro" style="font-size:14px">Aguas de San Pedro</button>' +
+        '</div></div>' +
+      '<div class="col g8">' +
+        '<label class="label" for="f-emp">Número de empleado</label>' +
+        '<input id="f-emp" class="input" type="text" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="20" placeholder="' + (S.inst === 'Aguas de San Pedro' ? 'Ej.: ASP-0123' : 'Ej.: UM-0123') + '" data-f="emp" value="' + esc(S.emp) + '" style="text-transform:uppercase">' +
+        '<label class="label" for="f-pass" style="margin-top:6px">Contraseña</label>' +
+        '<input id="f-pass" class="input" type="password" autocomplete="current-password" placeholder="Tu contraseña" data-f="pass" value="' + esc(S.pass) + '">' +
+      '</div>' +
+      (pendingCode ? '<p class="msg blue">' + ic(I.qr, 20, ' style="flex-shrink:0"') + '<span>Ingresa para ver el tanque ' + esc(pendingCode) + '.</span></p>' : '') +
+      (S.loginError ? '<p role="alert" class="msg red2" style="font-weight:600">' + esc(S.loginError) + '</p>' : '') +
+      '<div class="col g10" style="margin-top:auto">' +
+        '<button type="button" class="btn" data-a="login">Ingresar</button>' +
+        '<button type="button" class="btn3" data-a="loginInst">Ingreso institucional</button>' +
+        '<p class="xs muted" style="text-align:center;margin-top:4px">¿Problemas para ingresar? Contacta al administrador de tu institución.</p>' +
+      '</div></div>';
+  }
+
+  function vInicio() {
+    var c = function (st) { return S.tanks.filter(function (x) { return x.status === st; }).length; };
+    var nuevas = S.alerts.filter(function (a) { return a.status === 'Nueva'; }).sort(function (a, b) { return b.ts - a.ts; });
+    var open = S.orders.filter(function (o) { return o.step < 2; }).sort(function (a, b) { return b.ts - a.ts; })[0];
+    var role = S.inst === 'Aguas de San Pedro' ? 'Operación' : 'Supervisión';
+    var h = '<div class="scroll">' +
+      '<div class="row between g12" style="align-items:flex-start">' +
+        '<div class="col g4"><h1>Hola, ' + esc(S.inst) + '</h1><span class="small muted">' + (S.emp ? 'Empleado ' + esc(S.emp) + ' · ' : '') + role + '</span>' +
+        '<span class="xs muted">Actualizado ' + clock(Date.now()) + '</span></div>' +
+        '<div class="row g8">' +
+          '<button type="button" class="iconbtn" aria-label="Reportes" data-a="go" data-id="reportes">' + ic(I.chart) + '</button>' +
+          '<button type="button" class="iconbtn" aria-label="Configuración y perfil" data-a="go" data-id="ajustes">' + ic(I.sliders) + '</button>' +
+        '</div></div>';
+    if (!S.tanks.length) {
+      return h + '<div class="card col g12" style="align-items:flex-start"><h2>Aún no hay tanques registrados</h2><p class="small muted" style="line-height:1.5">Registra el primer tanque con su sector y su ubicación en el mapa.</p>' +
+        '<button type="button" class="btn md" data-a="go-registrar">' + ic(I.plus, 18) + 'Registrar tanque</button></div></div>';
+    }
+    h += '<button type="button" class="scanbtn" data-a="scan"><span class="ico">' + ic(I.scan, 30) + '</span><span class="col g4"><span style="font-size:18px;font-weight:800">Escanear tanque</span><span style="font-size:13px;opacity:.9">Apunta la cámara al código QR del tanque</span></span></button>' +
+      '<div class="sum">' +
+        '<button type="button" class="t-Normal" data-a="sumFilter" data-id="Normal"><b>' + c('Normal') + '</b><span>Normales</span></button>' +
+        '<button type="button" class="t-Fuga" data-a="sumFilter" data-id="Fuga"><b>' + c('Fuga') + '</b><span>Con fugas</span></button>' +
+        '<button type="button" class="t-Mantenimiento" data-a="sumFilter" data-id="Mantenimiento"><b>' + c('Mantenimiento') + '</b><span>Mantenimiento</span></button>' +
+      '</div>' +
+      '<button type="button" class="btn2" data-a="openMap">' + ic(I.pin, 20) + 'Ver tanques en el mapa</button>' +
+      '<div class="col g10"><h2>Alertas nuevas</h2>';
+    if (!nuevas.length) {
+      h += '<div class="card row g12" style="padding:18px 16px">' + ic(I.check, 24, ' style="color:var(--ok)"') + '<span style="font-size:15px;font-weight:600">Todo en orden. No hay alertas nuevas</span></div>';
+    } else {
+      h += nuevas.slice(0, 3).map(function (a) { return alertCard(a, false); }).join('');
+      if (nuevas.length > 3) h += '<button type="button" class="btn3" data-a="go" data-id="alertas">Ver las ' + nuevas.length + ' alertas nuevas</button>';
+    }
+    h += '</div>';
+    if (open) {
+      h += '<div class="col g10"><h2>Última orden abierta</h2>' +
+        '<button type="button" class="card row g12" style="text-align:left;color:var(--ink);width:100%" data-a="go" data-id="ordenes">' +
+          '<span style="width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--link);display:flex;align-items:center;justify-content:center;flex-shrink:0">' + ic(I.clip) + '</span>' +
+          '<span class="col g4" style="flex:1"><span style="font-size:15px;font-weight:700">' + esc(open.type) + ' · ' + esc(tank(open.tankId).name) + '</span><span class="small muted">' + STEPS[open.step] + ' · ' + fmtTime(open.ts) + '</span></span>' +
+          ic(I.next, 20) + '</button></div>';
+    }
+    return h + '</div>';
+  }
+
+  function filteredTanks() {
+    var list = S.tanks.slice();
+    if (S.sector !== 'todos') list = list.filter(function (x) { return x.zone === S.sector; });
+    if (S.filter === 'alerta') list = list.filter(function (x) { return x.status !== 'Normal'; });
+    else if (S.filter !== 'todos') list = list.filter(function (x) { return x.status === S.filter; });
+    var q = norm(S.q.trim());
+    if (q) list = list.filter(function (x) { return norm(x.name + ' ' + x.zone + ' ' + (x.code || '')).indexOf(q) !== -1; });
+    if (S.near && S.me) {
+      return list.sort(function (a, b) { return (hasLoc(a) ? km(S.me, a) : 1e9) - (hasLoc(b) ? km(S.me, b) : 1e9); });
+    }
+    var rank = { Fuga: 0, Mantenimiento: 1, Normal: 2 };
+    return list.sort(function (a, b) { return rank[a.status] - rank[b.status]; });
+  }
+  function vTankRows() {
+    var list = filteredTanks();
+    if (!list.length) return '<p class="card muted" style="font-size:15px;padding:18px 16px">' + (S.tanks.length ? 'No encontramos tanques con ese nombre o sector.' : 'Aún no hay tanques registrados.') + '</p>';
+    return '<div class="col g10">' + list.map(function (x) {
+      var dist = (S.me && hasLoc(x)) ? ' · a ' + fmtKm(km(S.me, x)) : '';
+      return '<button type="button" class="tank" data-a="openTank" data-id="' + x.id + '">' +
+        '<span class="tankico" aria-hidden="true"><i style="height:' + Math.round(x.level * 0.52) + 'px"></i></span>' +
+        '<span class="col g4" style="flex:1;min-width:0"><span style="font-size:15px;font-weight:700">' + esc(x.name) + '</span><span class="small muted">' + esc(x.code || '') + ' · ' + esc(x.zone) + ' · Nivel ' + x.level + ' %' + dist + '</span></span>' +
+        '<span class="tag t-' + x.status + '">' + x.status + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function vTanques() {
+    var labels = { Normal: 'Normales', Fuga: 'Con fugas', Mantenimiento: 'Mantenimiento' };
+    var h = '<div class="scroll">' +
+      '<div class="row between g12"><h1>Tanques</h1>' +
+        '<div class="seg" role="group" aria-label="Vista">' +
+          '<button type="button" class="' + (S.view === 'lista' ? 'on' : '') + '" aria-pressed="' + (S.view === 'lista') + '" data-a="view" data-id="lista">Lista</button>' +
+          '<button type="button" class="' + (S.view === 'mapa' ? 'on' : '') + '" aria-pressed="' + (S.view === 'mapa') + '" data-a="view" data-id="mapa">Mapa</button>' +
+        '</div></div>' +
+      '<div style="position:relative;display:flex;align-items:center">' +
+        '<span style="position:absolute;left:14px;color:var(--muted);display:flex">' + ic(I.search, 20) + '</span>' +
+        '<label for="f-q" class="sr">Buscar por nombre o sector</label>' +
+        '<input id="f-q" class="input" type="search" placeholder="Buscar por nombre, sector o código" data-f="q" value="' + esc(S.q) + '" style="padding-left:44px;min-height:48px">' +
+      '</div>' +
+      '<div class="row g8 wrap">' +
+        '<button type="button" class="chip' + (S.filter === 'todos' ? ' on' : '') + '" aria-pressed="' + (S.filter === 'todos') + '" data-a="filter" data-id="todos">Todos</button>' +
+        '<button type="button" class="chip' + (S.filter === 'alerta' ? ' on' : '') + '" aria-pressed="' + (S.filter === 'alerta') + '" data-a="filter" data-id="alerta">Con alerta</button>' +
+        (labels[S.filter] ? '<button type="button" class="chip on" aria-label="Quitar filtro ' + labels[S.filter] + '" data-a="filter" data-id="todos">Solo: ' + labels[S.filter] + ic(I.x, 16) + '</button>' : '') +
+        '<button type="button" class="chip' + (S.near && S.me ? ' on' : '') + '" aria-pressed="' + !!(S.near && S.me) + '" data-a="near">' + ic(I.locate, 16) + (S.locating ? 'Buscando…' : 'Más cercanos') + '</button>' +
+      '</div>' +
+      '<div class="row g8"><label for="f-sector" class="sr">Sector</label><select id="f-sector" class="input" data-f="sector" style="flex:1;min-height:44px">' +
+        '<option value="todos">Todos los sectores</option>' +
+        sectors().map(function (z) { return '<option value="' + esc(z) + '"' + (S.sector === z ? ' selected' : '') + '>' + esc(z) + '</option>'; }).join('') +
+      '</select><button type="button" class="btn sm" style="flex-shrink:0" data-a="go-registrar">' + ic(I.plus, 18) + 'Registrar</button></div>';
+    if (S.view === 'mapa') {
+      h += '<div class="row g8 between">' +
+          '<div class="seg" role="group" aria-label="Tipo de mapa" style="flex:1">' +
+            '<button type="button" class="' + (S.mapBase === 'calles' ? 'on' : '') + '" aria-pressed="' + (S.mapBase === 'calles') + '" data-a="mapBase" data-id="calles">Mapa</button>' +
+            '<button type="button" class="' + (S.mapBase === 'sat' ? 'on' : '') + '" aria-pressed="' + (S.mapBase === 'sat') + '" data-a="mapBase" data-id="sat">Satélite</button>' +
+          '</div>' +
+          '<button type="button" class="btn3" style="min-height:46px;flex-shrink:0" data-a="locate">' + ic(I.locate, 20) + (S.locating ? 'Buscando…' : 'Mi ubicación') + '</button>' +
+        '</div>' +
+        '<div id="map-slot" class="mapslot" data-mode="tanks"></div>' +
+        '<div class="legend"><span><i style="background:#17663D"></i>Normal</span><span><i style="background:#B42318"></i>Fuga</span><span><i style="background:#B86A00"></i>Mantenimiento</span><span><i style="background:#1A73E8"></i>Tú</span></div>' +
+        '<p class="xs muted">Cada marcador muestra el nivel de agua del tanque. Tócalo para ver el detalle.</p>';
+      var sinLoc = filteredTanks().filter(function (t) { return !hasLoc(t); });
+      if (sinLoc.length) h += '<p class="xs muted">' + sinLoc.length + (sinLoc.length === 1 ? ' tanque no tiene' : ' tanques no tienen') + ' ubicación. Edítalos para marcarla.</p>';
+      if (typeof window.L === 'undefined') h += '<div id="tank-list">' + vTankRows() + '</div>';
+      h += '</div>';
+      return h;
+    }
+    return h + '<div id="tank-list">' + vTankRows() + '</div></div>';
+  }
+
+  function vDetalle() {
+    var d = S.tanks.filter(function (x) { return x.id === S.sel; })[0];
+    if (!d) { S.screen = 'tanques'; return vTanques(); }
+    var open = S.orders.filter(function (o) { return o.tankId === d.id && o.step < 2; })[0];
+    var hist = S.alerts.filter(function (a) { return a.tankId === d.id; }).map(function (a) { return { ts: a.ts, t: 'Alerta: ' + a.type.toLowerCase(), st: a.status }; })
+      .concat(S.orders.filter(function (o) { return o.tankId === d.id; }).map(function (o) { return { ts: o.ts, t: 'Orden N.º ' + o.num + ': ' + o.type.toLowerCase(), st: STEPS[o.step] }; }))
+      .sort(function (a, b) { return b.ts - a.ts; }).slice(0, 8);
+    var h = '<div class="scroll sub">' + backBtn('Volver', 'back') +
+      '<div class="col g6"><div class="row between g10"><h1 style="font-size:24px">' + esc(d.name) + '</h1><span class="tag t-' + d.status + '" style="font-size:13px;padding:5px 12px">' + d.status + '</span></div>' +
+      '<span class="muted" style="font-size:14px">Sector ' + esc(d.zone) + (d.capacity ? ' · ' + d.capacity + ' m³' : '') + (S.me && hasLoc(d) ? ' · a ' + fmtKm(km(S.me, d)) : '') + '</span></div>';
+    if (d.status === 'Fuga') h += '<div role="alert" class="msg red">' + ic(I.warn, 22, ' style="flex-shrink:0"') + '<span>Sale más agua de la que entra y el nivel baja. Revisa el tanque.</span></div>';
+    if (d.status === 'Mantenimiento') h += '<div role="status" class="msg amber">' + ic(I.clock, 22, ' style="flex-shrink:0"') + '<span>Lleva ' + d.days + ' días sin mantenimiento. Programa una revisión.</span></div>';
+    var th = S.th[d.id] || defaultTh();
+    if (d.level < th.min) h += '<div role="status" class="msg blue">' + ic(I.drop, 22, ' style="flex-shrink:0"') + '<span>El nivel está por debajo del mínimo configurado (' + th.min + ' %).</span></div>';
+
+    // Ubicación
+    h += '<div class="card col g10"><div class="row between"><h2 style="font-size:15px">Ubicación</h2>' + (hasLoc(d) ? '<span class="xs muted">' + d.lat.toFixed(5) + ', ' + d.lng.toFixed(5) + '</span>' : '') + '</div>';
+    if (hasLoc(d)) {
+      h += '<div id="map-slot" class="mapslot mini" data-mode="detail"></div>' +
+        '<div class="grid2"><a class="btn md" href="' + gdir(d.lat, d.lng) + '" target="_blank" rel="noopener">' + ic(I.route, 18) + 'Cómo llegar</a>' +
+        '<a class="btn2" href="' + gmaps(d.lat, d.lng) + '" target="_blank" rel="noopener">Google Maps</a></div>';
+    } else {
+      h += '<p class="small muted">Este tanque no tiene ubicación.</p><button type="button" class="btn2" data-a="editTank" data-id="' + d.id + '">' + ic(I.pin, 18) + 'Marcar ubicación</button>';
+    }
+    h += '</div>';
+
+    // Gráfica
+    h += '<div class="card col g10"><div class="row between" style="align-items:center"><h2 style="font-size:15px">Nivel · últimas lecturas</h2>' + '<span class="small muted">%</span>' + '</div>' +
+      '<div class="bars" role="img" aria-label="Gráfica del nivel del tanque, ahora en ' + d.level + ' %">' +
+      (d.hist || []).map(function (v, i, arr) { return '<span class="' + (i === arr.length - 1 ? 'last' : '') + '" style="height:' + Math.max(4, Math.round(v * 1.15)) + 'px"></span>'; }).join('') +
+      '</div><div class="row between xs muted"><span>Anteriores</span><span>Ahora</span></div></div>' +
+      '<div class="grid2">' +
+        '<div class="stat"><span class="xs muted" style="font-weight:700">Nivel</span><span class="v">' + d.level + ' %</span></div>' +
+        '<div class="stat"><span class="xs muted" style="font-weight:700">Último mantenimiento</span><span class="v">' + d.days + ' días</span></div>' +
+        '<div class="stat"><span class="xs muted" style="font-weight:700">Flujo que entra</span><span class="v">' + d.inflow + ' m³/h</span></div>' +
+        '<div class="stat"><span class="xs muted" style="font-weight:700">Flujo que sale</span><span class="v" style="color:' + (d.outflow > d.inflow ? 'var(--danger)' : 'var(--ink)') + '">' + d.outflow + ' m³/h</span></div>' +
+      '</div>';
+
+    // Código QR del tanque
+    h += '<div class="card row g12" style="align-items:center">' +
+      '<div class="qrbox" style="width:96px;flex-shrink:0">' + qrSvg(tankLink(d), 'Código QR de ' + d.name) + '</div>' +
+      '<div class="col g6" style="flex:1"><span class="xs muted" style="font-weight:700">Código del tanque</span><span style="font-size:20px;font-weight:800;letter-spacing:.04em">' + esc(d.code) + '</span>' +
+      '<button type="button" class="btn3" style="min-height:42px;font-size:14px" data-a="label" data-id="' + d.id + '">Ver e imprimir etiqueta</button></div></div>';
+
+    // Historial
+    h += '<div class="col g8"><h2 style="font-size:15px">Historial de alertas y órdenes</h2>' +
+      (hist.length ? hist.map(function (x) {
+        return '<div class="card row between g10" style="padding:10px 12px;border-radius:12px"><span class="col g4"><span style="font-size:14px;font-weight:700">' + esc(x.t) + '</span><span class="xs muted">' + fmtTime(x.ts) + '</span></span><span class="tag" style="background:var(--soft);color:var(--ink);font-weight:700">' + esc(x.st) + '</span></div>';
+      }).join('') : '<p class="muted" style="font-size:14px">Este tanque no tiene alertas ni órdenes registradas.</p>') + '</div>';
+
+    if (d.custom) h += '<p class="xs muted">Registrado por ' + esc(d.by) + (d.date ? ' el ' + esc(d.date) : '') + '</p>';
+    if (d.status === 'Normal') h += '<p class="msg green">Tanque en estado Normal. No hay acciones pendientes.</p>';
+    else if (open) h += '<button type="button" class="btn2" style="min-height:52px;font-size:16px" data-a="go" data-id="ordenes">Ver orden de trabajo</button>';
+    else h += '<button type="button" class="btn" data-a="createOrder" data-id="' + d.id + '">Crear orden de trabajo</button>';
+    h += '<div class="grid2"><button type="button" class="btn3" data-a="editTank" data-id="' + d.id + '">' + ic(I.edit, 18) + 'Editar</button>' +
+      '<button type="button" class="btn3" style="color:var(--danger)" data-a="deleteTank" data-id="' + d.id + '">' + ic(I.trash, 18) + 'Eliminar</button></div>';
+    return h + '</div>';
+  }
+
+  function vAlertas() {
+    var list = S.alerts.slice().sort(function (a, b) { return b.ts - a.ts; });
+    return '<div class="scroll"><div class="col g4"><h1>Alertas</h1><span class="small muted">De la más nueva a la más antigua</span></div>' +
+      (list.length ? list.map(function (a) { return alertCard(a, true); }).join('') : '<p class="card muted">No hay alertas.</p>') + '</div>';
+  }
+
+  function vOrdenes() {
+    var list = S.orders.slice().sort(function (a, b) { return (a.step === 2) - (b.step === 2) || b.ts - a.ts; });
+    var h = '<div class="scroll"><h1>Órdenes de trabajo</h1>';
+    if (!list.length) return h + '<p class="card muted" style="font-size:15px;padding:18px 16px">No hay órdenes. Crea una desde una alerta.</p></div>';
+    h += list.map(function (o) {
+      var tk = tank(o.tankId);
+      var segs = [0, 1, 2].map(function (i) { return '<span class="' + (i <= o.step ? 'on' : '') + '"></span>'; }).join('');
+      var labs = STEPS.map(function (l, i) { return '<span class="' + (i === o.step ? 'cur' : '') + '">' + l + '</span>'; }).join('');
+      var foot;
+      if (o.step < 2) {
+        foot = '<button type="button" class="btn md" data-a="next" data-id="' + o.id + '">' + (o.step === 0 ? 'Iniciar atención' : 'Cerrar orden') + '</button>';
+      } else {
+        foot = '<div class="col g8" style="padding:10px 12px;border-radius:12px;background:var(--soft)"><p style="font-size:13px;line-height:1.45">Nota de cierre: ' + esc(o.note) + '</p>' +
+          '<p class="xs muted">Cerrada ' + fmtTime(o.closedTs) + (o.closedBy ? ' por ' + esc(o.closedBy) : '') + '</p>' +
+          (o.photos && o.photos.length ? '<div class="thumbs">' + o.photos.map(function (p, i) { return '<button type="button" aria-label="Ver foto ' + (i + 1) + '" data-a="viewPhoto" data-id="' + o.id + ':' + i + '"><img src="' + p + '" alt=""></button>'; }).join('') + '</div>' : '') +
+          (o.closeLoc ? '<a class="xs" href="' + gmaps(o.closeLoc.lat, o.closeLoc.lng) + '" target="_blank" rel="noopener">Ver dónde se cerró la orden</a>' : '') + '</div>';
+      }
+      return '<div class="card col g12">' +
+        '<div class="row between g10" style="align-items:flex-start"><span class="col g4"><span style="font-size:15px;font-weight:800">' + esc(o.type) + '</span><span class="small muted">' + esc(tk.name) + ' · ' + fmtTime(o.ts) + '</span></span><span class="xs muted" style="font-weight:700">N.º ' + o.num + '</span></div>' +
+        '<div class="col g6" role="img" aria-label="Paso actual: ' + STEPS[o.step] + '"><div class="steps">' + segs + '</div><div class="stepl">' + labs + '</div></div>' +
+        foot + '</div>';
+    }).join('');
+    return h + '</div>';
+  }
+
+  function vCerrar() {
+    var o = S.orders.filter(function (x) { return x.id === S.closing; })[0];
+    if (!o) { S.screen = 'ordenes'; return vOrdenes(); }
+    var tk = tank(o.tankId);
+    var ph = S.photoData.map(function (p, i) {
+      return '<div class="photo"><img src="' + p + '" alt="Foto ' + (i + 1) + '"><button type="button" class="rm" aria-label="Quitar foto ' + (i + 1) + '" data-a="rmPhoto" data-id="' + i + '">' + ic(I.x, 16) + '</button></div>';
+    }).join('');
+    if (S.photoData.length < 6) {
+      ph += '<label for="f-cam" class="photo addphoto">' + ic(I.camera, 26) + 'Tomar foto</label>' +
+        '<label for="f-gal" class="photo addphoto">' + ic(I.image, 26) + 'Galería</label>';
+    }
+    return '<div class="scroll sub">' + backBtn('Órdenes', 'go-ordenes') +
+      '<div class="col g4"><h1 style="font-size:24px">Cerrar orden</h1><span class="muted" style="font-size:14px">' + esc(o.type) + ' · ' + esc(tk.name) + '</span></div>' +
+      '<div class="col g8"><label class="label" for="f-note">Nota de cierre</label><textarea id="f-note" class="input" rows="4" data-f="note" placeholder="¿Qué se hizo? Ej.: se cambió la válvula de salida">' + esc(S.note) + '</textarea></div>' +
+      '<div class="col g8"><span class="label">Fotos de evidencia (' + S.photoData.length + ' de 6)</span><div class="photos">' + ph + '</div>' +
+        '<input id="f-cam" class="sr" type="file" accept="image/*" capture="environment" data-photo="1" tabindex="-1">' +
+        '<input id="f-gal" class="sr" type="file" accept="image/*" multiple data-photo="1" tabindex="-1">' +
+      '</div>' +
+      '<p class="small muted" style="line-height:1.45">Al cerrar se guarda la hora y, si lo permites, la ubicación del teléfono como evidencia.</p>' +
+      '<button type="button" class="btn" style="margin-top:auto" data-a="confirmClose">Cerrar orden</button></div>';
+  }
+
+  function vReportes() {
+    var now = Date.now();
+    var days = { semana: 7, mes: 30, tri: 90 }[S.period], from = now - days * D;
+    var inZone = function (tid) { return S.zone === 'todas' || tank(tid).zone === S.zone; };
+    var al = S.alerts.filter(function (a) { return a.ts >= from && inZone(a.tankId); });
+    var count = function (t) { return al.filter(function (a) { return a.type === t; }).length; };
+    var closedOrders = S.orders.filter(function (o) { return o.step === 2 && o.closedTs >= from && inZone(o.tankId); });
+    var durs = closedOrders.map(function (o) {
+      var a = S.alerts.filter(function (x) { return x.id === o.alertId; })[0];
+      return o.closedTs - (a ? a.ts : o.ts);
+    }).filter(function (x) { return x > 0; });
+    var avg = durs.length ? durs.reduce(function (s, x) { return s + x; }, 0) / durs.length : 0;
+    var byTank = {};
+    al.forEach(function (a) { byTank[a.tankId] = (byTank[a.tankId] || 0) + 1; });
+    var rows = Object.keys(byTank).map(function (id) { return { name: tank(id).name, n: byTank[id] }; }).sort(function (a, b) { return b.n - a.n; }).slice(0, 5);
+    var maxN = Math.max.apply(null, rows.map(function (r) { return r.n; }).concat([1]));
+    var periods = [['semana', '7 días'], ['mes', '30 días'], ['tri', '90 días']];
+    return '<div class="scroll sub">' + backBtn('Inicio', 'go-inicio') +
+      '<div class="col g4"><h1 style="font-size:24px">Reportes</h1><span class="small muted">Calculado con las alertas y órdenes registradas</span></div>' +
+      '<div class="seg noprint" role="group" aria-label="Periodo">' + periods.map(function (p) {
+        return '<button type="button" class="' + (S.period === p[0] ? 'on' : '') + '" aria-pressed="' + (S.period === p[0]) + '" data-a="period" data-id="' + p[0] + '">' + p[1] + '</button>';
+      }).join('') + '</div>' +
+      '<div class="col g6 noprint"><label class="label" for="f-zone">Sector</label><select id="f-zone" class="input" data-f="zone">' +
+        '<option value="todas">Todos los sectores</option>' +
+        sectors().map(function (z) { return '<option value="' + esc(z) + '"' + (S.zone === z ? ' selected' : '') + '>' + esc(z) + '</option>'; }).join('') + '</select></div>' +
+      '<p class="small muted">Últimos ' + days + ' días · ' + (S.zone === 'todas' ? 'todos los sectores' : 'sector ' + esc(S.zone)) + '</p>' +
+      '<div class="sum">' +
+        '<div class="t-Fuga"><b>' + count('Fuga') + '</b><span>Fugas</span></div>' +
+        '<div class="t-Mantenimiento"><b>' + count('Mantenimiento') + '</b><span>Mantenimiento</span></div>' +
+        '<div class="t-Bajo"><b>' + count('Nivel bajo') + '</b><span>Nivel bajo</span></div>' +
+      '</div>' +
+      '<div class="stat row between g10" style="flex-direction:row;align-items:center"><span class="small muted" style="font-weight:700">Tiempo promedio de la alerta al cierre</span><span style="font-size:18px;font-weight:800;flex-shrink:0">' + fmtDur(avg) + '</span></div>' +
+      '<div class="stat row between g10" style="flex-direction:row;align-items:center"><span class="small muted" style="font-weight:700">Órdenes cerradas</span><span style="font-size:18px;font-weight:800">' + closedOrders.length + '</span></div>' +
+      '<div class="card col g12"><h2 style="font-size:15px">Tanques con más alertas</h2>' +
+        (rows.length ? rows.map(function (r) {
+          return '<div class="col g4"><div class="row between small"><span style="font-weight:700">' + esc(r.name) + '</span><span class="muted">' + r.n + (r.n === 1 ? ' alerta' : ' alertas') + '</span></div><div class="barrow"><i style="width:' + Math.round(100 * r.n / maxN) + '%"></i></div></div>';
+        }).join('') : '<p class="muted" style="font-size:14px">Sin alertas en este periodo.</p>') + '</div>' +
+      '<div class="grid2 noprint"><button type="button" class="btn" style="min-height:50px;font-size:15px" data-a="exportCsv">' + ic(I.download, 18) + 'Excel (CSV)</button><button type="button" class="btn2" style="min-height:50px" data-a="print">' + ic(I.print, 18) + 'PDF</button></div></div>';
+  }
+  function exportCsv() {
+    var days = { semana: 7, mes: 30, tri: 90 }[S.period], from = Date.now() - days * D;
+    var rows = [['Fecha', 'Hora', 'Tanque', 'Sector', 'Tipo de alerta', 'Estado', 'Orden N.º', 'Cerrada', 'Nota de cierre']];
+    S.alerts.filter(function (a) { return a.ts >= from && (S.zone === 'todas' || tank(a.tankId).zone === S.zone); })
+      .sort(function (a, b) { return b.ts - a.ts; })
+      .forEach(function (a) {
+        var t = tank(a.tankId), o = S.orders.filter(function (x) { return x.alertId === a.id; })[0];
+        var d = new Date(a.ts);
+        rows.push([d.toLocaleDateString('es-HN'), clock(a.ts), t.name, t.zone, a.type, a.status, o ? o.num : '', o && o.closedTs ? new Date(o.closedTs).toLocaleString('es-HN') : '', o ? o.note : '']);
+      });
+    var csv = '﻿' + rows.map(function (r) { return r.map(function (c) { return '"' + String(c == null ? '' : c).replace(/"/g, '""') + '"'; }).join(';'); }).join('\r\n');
+    try {
+      var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'reporte-aquaalerta-' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      toast('Reporte descargado (' + (rows.length - 1) + ' alertas)');
+    } catch (e) { toast('Este navegador no permitió descargar el archivo'); }
+  }
+
+  function sectors() {
+    var seen = {}, out = [];
+    S.tanks.forEach(function (x) { if (x.zone && !seen[x.zone]) { seen[x.zone] = 1; out.push(x.zone); } });
+    return out.sort(function (a, b) { return a.localeCompare(b, 'es'); });
+  }
+
+  function vRegistrar() {
+    var editing = !!S.editId;
+    var nuevo = S.regZone === '__nuevo';
+    return '<div class="scroll sub">' + backBtn(editing ? 'Volver' : 'Tanques', editing ? 'back-edit' : 'go-tanques') +
+      '<div class="col g4"><h1 style="font-size:24px">' + (editing ? 'Editar tanque' : 'Registrar tanque') + '</h1><span class="small muted">Se guarda en este dispositivo</span></div>' +
+      '<div class="col g8">' +
+        '<label class="label" for="f-rname">Nombre del tanque</label>' +
+        '<input id="f-rname" class="input" type="text" maxlength="60" placeholder="Ej.: Tanque Colonia Los Andes" data-f="regName" value="' + esc(S.regName) + '">' +
+        '<label class="label" for="f-rzone" style="margin-top:6px">Sector</label>' +
+        '<select id="f-rzone" class="input" data-f="regZone">' +
+          '<option value=""' + (!S.regZone ? ' selected' : '') + '>Elige un sector</option>' +
+          sectors().map(function (z) { return '<option value="' + esc(z) + '"' + (S.regZone === z ? ' selected' : '') + '>' + esc(z) + '</option>'; }).join('') +
+          '<option value="__nuevo"' + (nuevo ? ' selected' : '') + '>+ Nuevo sector</option>' +
+        '</select>' +
+        (nuevo ? '<label class="label" for="f-rnew" style="margin-top:6px">Nombre del nuevo sector</label><input id="f-rnew" class="input" type="text" maxlength="40" placeholder="Ej.: Los Andes" data-f="regNewZone" value="' + esc(S.regNewZone) + '">' : '') +
+        '<label class="label" for="f-rcap" style="margin-top:6px">Capacidad en m³ (opcional)</label>' +
+        '<input id="f-rcap" class="input" type="number" inputmode="decimal" min="1" placeholder="Ej.: 500" data-f="regCap" value="' + esc(S.regCap) + '">' +
+      '</div>' +
+      '<div class="col g8"><span class="label">Ubicación del tanque</span>' +
+        '<div class="row g8"><div class="seg" role="group" aria-label="Tipo de mapa" style="flex:1">' +
+          '<button type="button" class="' + (S.mapBase === 'calles' ? 'on' : '') + '" data-a="mapBase" data-id="calles">Mapa</button>' +
+          '<button type="button" class="' + (S.mapBase === 'sat' ? 'on' : '') + '" data-a="mapBase" data-id="sat">Satélite</button>' +
+        '</div><button type="button" class="btn md" style="flex-shrink:0" data-a="pickMe">' + ic(I.locate, 18) + (S.locating ? 'Buscando…' : 'Usar mi ubicación') + '</button></div>' +
+        '<div id="map-slot" class="mapslot pick" data-mode="pick"></div>' +
+        '<p id="pick-coords" class="xs muted">' + pickText() + '</p>' +
+      '</div>' +
+      '<p class="small muted">' + (editing ? 'Cambios hechos por' : 'Lo registra') + ': <b style="color:var(--ink)">' + esc(who()) + '</b></p>' +
+      (S.regError ? '<p role="alert" class="msg red2">' + esc(S.regError) + '</p>' : '') +
+      '<button type="button" class="btn" data-a="saveTank">' + (editing ? 'Guardar cambios' : 'Guardar tanque') + '</button>' +
+      (editing ? '' : '<p class="xs muted" style="line-height:1.5">Al guardarlo se le asigna un código y una etiqueta QR para escanearlo.</p>') +
+      '</div>';
+  }
+  function saveTank() {
+    var name = S.regName.trim().replace(/\s+/g, ' ');
+    var zone = (S.regZone === '__nuevo' ? S.regNewZone : S.regZone).trim().replace(/\s+/g, ' ');
+    var cap = String(S.regCap || '').trim();
+    var editing = S.editId;
+    if (name.length < 3) { set({ regError: 'Escribe el nombre del tanque (mínimo 3 letras).' }); return; }
+    if (S.tanks.some(function (x) { return x.id !== editing && norm(x.name) === norm(name); })) { set({ regError: 'Ya existe un tanque con ese nombre.' }); return; }
+    if (!zone) { set({ regError: 'Elige o escribe el sector del tanque.' }); return; }
+    if (cap && !(Number(cap) > 0)) { set({ regError: 'La capacidad debe ser un número mayor que 0.' }); return; }
+    if (typeof S.regLat !== 'number') { set({ regError: 'Marca la ubicación en el mapa o toca «Usar mi ubicación».' }); return; }
+    var capN = cap ? Math.round(Number(cap)) : null;
+    if (editing) {
+      S.tanks = S.tanks.map(function (x) { return x.id === editing ? Object.assign({}, x, { name: name, zone: zone, capacity: capN, lat: S.regLat, lng: S.regLng, editedBy: who() }) : x; });
+      persist();
+      go('detalle', { sel: editing, editId: null, regError: '' });
+      toast('Cambios guardados');
+      return;
+    }
+    var d = new Date();
+    S.codeSeq = (S.codeSeq || 0) + 1;
+    var t = { id: 'c' + d.getTime(), code: codeFor(S.codeSeq), name: name, zone: zone, capacity: capN, by: who(), date: d.toLocaleDateString('es-HN', { day: 'numeric', month: 'short', year: 'numeric' }), custom: true,
+      lat: S.regLat, lng: S.regLng, level: 75, status: 'Normal', inflow: 35, outflow: 33, days: 0, hist: [74, 74, 75, 75, 75, 74, 75, 75, 76, 75, 75, 75] };
+    S.tanks = S.tanks.concat([t]);
+    S.th[t.id] = defaultTh();
+    persist();
+    go('detalle', { sel: t.id, back: 'tanques', regError: '' });
+    toast('Tanque registrado con el código ' + t.code);
+  }
+
+  function vAjustes() {
+    if (!S.thTank || !S.th[S.thTank]) S.thTank = S.tanks[0] ? S.tanks[0].id : null;
+    var t = S.th[S.thTank] || defaultTh();
+    var steppers = [
+      ['min', 'Nivel mínimo', 'Alerta de nivel bajo', t.min + ' %'],
+      ['diff', 'Diferencia entrada–salida', 'Para detectar fugas', t.diff + ' m³/h'],
+      ['days', 'Máximo sin mantenimiento', 'Alerta por tiempo', t.days + ' días']
+    ];
+    var sw = [['fugas', 'Fugas y nivel bajo'], ['mant', 'Mantenimiento'], ['ordenes', 'Órdenes asignadas y cerradas']];
+    var asp = S.inst === 'Aguas de San Pedro';
+    var perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+    var permText = { granted: 'Activadas en este teléfono', denied: 'Bloqueadas en el navegador', 'default': 'Aún no activadas', unsupported: 'Este navegador no las permite' }[perm];
+    return '<div class="scroll sub">' + backBtn('Inicio', 'go-inicio') + '<h1 style="font-size:24px">Configuración</h1>' +
+      '<div class="card row g12"><span aria-hidden="true" style="width:48px;height:48px;border-radius:50%;background:var(--P);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800">' + (asp ? 'AS' : 'UM') + '</span>' +
+        '<span class="col g4"><span style="font-size:15px;font-weight:800">' + esc(S.inst) + '</span><span class="small muted">' + (S.emp ? 'Empleado N.º ' + esc(S.emp) + ' · ' : '') + 'Rol: ' + (asp ? 'Operación' : 'Supervisión') + '</span></span></div>' +
+      (S.tanks.length ? '<div class="card col g12"><h2 style="font-size:15px">Umbrales por tanque</h2>' +
+        '<label for="f-th" class="sr">Tanque</label><select id="f-th" class="input" data-f="thTank" style="background:var(--bg)">' +
+          S.tanks.map(function (x) { return '<option value="' + x.id + '"' + (S.thTank === x.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; }).join('') + '</select>' +
+        steppers.map(function (s) {
+          return '<div class="stepper"><span class="col g4" style="flex:1"><span style="font-size:14px;font-weight:700">' + s[1] + '</span><span class="xs muted">' + s[2] + '</span></span>' +
+            '<span class="row g6" style="flex-shrink:0"><button type="button" aria-label="Bajar ' + s[1] + '" data-a="dec" data-id="' + s[0] + '">−</button><span class="val">' + s[3] + '</span><button type="button" aria-label="Subir ' + s[1] + '" data-a="inc" data-id="' + s[0] + '">+</button></span></div>';
+        }).join('') +
+        (asp ? '<p class="xs muted">Aguas de San Pedro propone cambios; UMAPS los aprueba.</p>' : '') + '</div>' : '') +
+      '<div class="card col g6"><h2 style="font-size:15px;margin-bottom:4px">Notificaciones</h2>' +
+        sw.map(function (w) {
+          var on = !!S.notifs[w[0]];
+          return '<button type="button" role="switch" aria-checked="' + on + '" class="switch' + (on ? ' on' : '') + '" data-a="toggle" data-id="' + w[0] + '"><span>' + w[1] + '</span><span class="track" aria-hidden="true"><i></i></span></button>';
+        }).join('') +
+        '<div class="row between g10" style="border-top:1px solid var(--line);padding-top:10px;margin-top:4px"><span class="col g4"><span style="font-size:14px;font-weight:700">Avisos del teléfono</span><span class="xs muted">' + permText + '</span></span>' +
+        (perm === 'default' ? '<button type="button" class="btn sm" data-a="askNotif">Activar</button>' : '') + '</div></div>' +
+      '<div class="card col g8"><div class="row g8">' + ic(I.qr, 20, ' style="color:var(--link)"') + '<h2 style="font-size:15px">Etiquetas QR de los tanques</h2></div>' +
+        '<p class="small muted" style="line-height:1.5">Imprime una etiqueta por tanque y pégala en el tanque. Al escanearla con la app (o con la cámara del celular) se abre su información.</p>' +
+        (S.tanks.length ? '<button type="button" class="btn3" data-a="label" data-id="__todos">Imprimir etiquetas de todos (' + S.tanks.length + ')</button>' : '') + '</div>' +
+      '<div class="col g8"><span class="label">Tema</span><div class="seg" role="group" aria-label="Tema">' +
+        '<button type="button" class="' + (!S.dark ? 'on' : '') + '" aria-pressed="' + !S.dark + '" data-a="theme" data-id="light" style="min-height:42px;font-size:14px">Claro</button>' +
+        '<button type="button" class="' + (S.dark ? 'on' : '') + '" aria-pressed="' + !!S.dark + '" data-a="theme" data-id="dark" style="min-height:42px;font-size:14px">Oscuro</button></div></div>' +
+      '<button type="button" class="btn" data-a="save">Guardar cambios</button>' +
+      '<div class="card col g10"><h2 style="font-size:15px">Datos y pruebas</h2>' +
+        '<button type="button" class="danger-out" data-a="simulate">Simular una fuga (prueba de alertas)</button>' +
+        '<button type="button" class="btn3" data-a="restore">Restaurar datos de ejemplo</button>' +
+        '<button type="button" class="btn3" style="color:var(--danger)" data-a="wipe">Borrar todos los datos</button>' +
+      '</div>' +
+      '<button type="button" class="btn3" style="color:var(--danger)" data-a="logout">Cerrar sesión</button>' +
+      '<p class="xs muted" style="text-align:center">AquaAlerta HN · versión 2.1</p></div>';
+  }
+
+  function vNav() {
+    var map = { inicio: 'inicio', escanear: 'inicio', reportes: 'inicio', ajustes: 'inicio', tanques: 'tanques', detalle: 'tanques', registrar: 'tanques', alertas: 'alertas', ordenes: 'ordenes', cerrar: 'ordenes' };
+    var act = map[S.screen];
+    var nuevas = S.alerts.filter(function (a) { return a.status === 'Nueva'; }).length;
+    function b(id, label, icon, extra, aria) {
+      return '<button type="button" class="' + (act === id ? 'on' : '') + '"' + (act === id ? ' aria-current="page"' : '') + (aria ? ' aria-label="' + aria + '"' : '') + ' data-a="go" data-id="' + id + '">' + ic(icon, 24) + label + (extra || '') + '</button>';
+    }
+    return '<nav class="tabs" aria-label="Secciones">' +
+      b('inicio', 'Inicio', I.home) +
+      b('tanques', 'Tanques', I.tank) +
+      b('alertas', 'Alertas', I.bell, nuevas ? '<span class="badge" aria-hidden="true">' + nuevas + '</span>' : '', 'Alertas, ' + nuevas + ' nuevas') +
+      b('ordenes', 'Órdenes', I.clip) + '</nav>';
+  }
+
+  function vEscanear() {
+    var msg = S.scanMsg, live = !!SCAN.stream;
+    var photoBtn = '<label for="f-qrphoto" class="btnw">' + ic(I.camera, 18) + 'Foto del código</label>';
+    return '<div class="scanwrap">' +
+      '<div class="scanbar"><button type="button" class="back" style="color:#fff" data-a="scanClose">' + ic(I.back) + 'Inicio</button><span style="font-weight:800;font-size:17px">Escanear tanque</span></div>' +
+      '<div id="scan-slot" class="scanslot">' +
+        (live ? '' : '<div class="mapmsg" style="color:#C9D6DD">' + ic(I.camera, 30) + '<span>' + (msg && msg.kind === 'error' ? 'Cámara no disponible' : 'Abriendo la cámara…') + '</span></div>') +
+        '<div class="frame" aria-hidden="true"><i></i></div><p class="scanhint">Apunta al código QR pegado en el tanque</p></div>' +
+      '<div class="scanpanel">' +
+        (msg ? '<p role="status" class="scanmsg ' + msg.kind + '">' + esc(msg.text) + '</p>' : '') +
+        '<div class="grid2">' +
+          (SCAN.torchAvail && live ? '<button type="button" class="btnw" data-a="torch" aria-pressed="' + SCAN.torch + '">' + ic(I.torch, 18) + (SCAN.torch ? 'Apagar luz' : 'Linterna') + '</button>' : photoBtn) +
+          '<button type="button" class="btnw" data-a="scanManual" aria-expanded="' + !!S.scanManual + '">' + ic(I.keyboard, 18) + 'Escribir código</button>' +
+        '</div>' +
+        (SCAN.torchAvail && live ? photoBtn : '') +
+        (S.scanManual ? '<div class="row g8"><label for="f-code" class="sr">Código del tanque</label><input id="f-code" class="input" style="background:#16232B;color:#fff;border-color:#33464F;text-transform:uppercase" placeholder="Ej.: TQ-001" autocapitalize="characters" autocomplete="off" spellcheck="false" data-f="scanCode" value="' + esc(S.scanCode) + '"><button type="button" class="btn md" data-a="scanFind" style="flex-shrink:0">Buscar</button></div>' : '') +
+        '<input id="f-qrphoto" class="sr" type="file" accept="image/*" capture="environment" data-qrphoto="1" tabindex="-1">' +
+      '</div></div>';
+  }
+  function vLabels() {
+    var list = S.label === '__todos' ? S.tanks.slice().sort(function (a, b) { return a.code.localeCompare(b.code); }) : S.tanks.filter(function (x) { return x.id === S.label; });
+    return '<div class="labelwrap" role="dialog" aria-label="Etiquetas QR">' +
+      '<div class="labelbar"><button type="button" class="back" data-a="labelClose">' + ic(I.back) + 'Volver</button>' +
+      '<button type="button" class="btn sm" data-a="print">' + ic(I.print, 18) + 'Imprimir</button></div>' +
+      '<p class="xs muted noprint" style="padding:0 20px">Imprime y pega cada etiqueta en su tanque, en un lugar protegido de la lluvia y del sol.</p>' +
+      '<div class="labels">' + list.map(function (t) {
+        return '<div class="labelcard"><div style="width:190px">' + qrSvg(tankLink(t), 'Código QR de ' + t.name) + '</div>' +
+          '<strong style="font-size:17px">' + esc(t.name) + '</strong><span style="font-size:13px;color:#51616C">Sector ' + esc(t.zone) + '</span>' +
+          '<span style="font-size:22px;font-weight:800;letter-spacing:.06em">' + esc(t.code) + '</span>' +
+          '<span style="font-size:11px;color:#51616C">AquaAlerta HN · Escanea para ver el estado del tanque</span></div>';
+      }).join('') + '</div></div>';
+  }
+
+  var VIEWS = { login: vLogin, inicio: vInicio, tanques: vTanques, detalle: vDetalle, alertas: vAlertas, ordenes: vOrdenes, cerrar: vCerrar, reportes: vReportes, ajustes: vAjustes, registrar: vRegistrar, escanear: vEscanear };
+  var app = document.getElementById('app');
+  var lastScreen = null;
+
+  function render() {
+    var ae = document.activeElement, fid = ae && ae.id, ss = null, se = null;
+    try { if (fid && ae.selectionStart != null) { ss = ae.selectionStart; se = ae.selectionEnd; } } catch (e) {}
+    var oldScroll = app.querySelector('.scroll');
+    var top = (oldScroll && lastScreen === S.screen) ? oldScroll.scrollTop : 0;
+
+    document.documentElement.classList.toggle('dark', !!S.dark);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', S.dark ? '#0C1820' : '#F3F7F9');
+
+    // conservar el mapa para no recargarlo en cada cambio
+    if (MAP.el && MAP.el.parentNode) MAP.el.parentNode.removeChild(MAP.el);
+    if (S.screen !== 'escanear' && SCAN.stream) stopScan();
+    if (SCAN.video && SCAN.video.parentNode) SCAN.video.parentNode.removeChild(SCAN.video);
+
+    var h = (VIEWS[S.screen] || vLogin)();
+    if (S.screen !== 'login' && S.screen !== 'escanear') h += vNav();
+    if (S.label) h += vLabels();
+    if (S.notif) h += '<button type="button" class="notif" data-a="openNotif"><span aria-hidden="true" style="width:40px;height:40px;border-radius:12px;background:var(--P);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0">' + ic(I.drop, 22) + '</span><span class="col g4"><span class="xs muted" style="font-weight:700">AquaAlerta HN · ahora</span><span style="font-size:14px;font-weight:700;line-height:1.35">' + esc(S.notif.text) + '</span></span></button>';
+    if (S.toast && !S.notif) h += '<div role="status" class="toast">' + ic(I.tick, 20, ' style="flex-shrink:0;color:#7FD3A4"') + esc(S.toast) + '</div>';
+    if (S.confirmBox) h += '<div class="overlay" data-a="confirmNo">' +
+      '<div role="alertdialog" aria-modal="true" aria-labelledby="cb-t" class="sheet" data-a="noop">' +
+        '<h2 id="cb-t" style="font-size:18px">' + esc(S.confirmBox.title) + '</h2>' +
+        '<p class="muted" style="font-size:14px;line-height:1.5">' + esc(S.confirmBox.msg) + '</p>' +
+        '<button type="button" class="btn red" data-a="confirmYes">' + esc(S.confirmBox.ok) + '</button>' +
+        '<button type="button" class="btn3" data-a="confirmNo">Cancelar</button>' +
+      '</div></div>';
+    if (S.viewPhoto) h += '<div class="viewer" role="dialog" aria-label="Foto"><div class="bar"><span>Foto ' + (S.viewPhoto.i + 1) + ' de ' + S.viewPhoto.list.length + '</span><span class="row g8">' +
+      (S.viewPhoto.list.length > 1 ? '<button type="button" data-a="photoNext" aria-label="Siguiente foto">' + ic(I.next, 20) + '</button>' : '') +
+      '<button type="button" data-a="closePhoto" aria-label="Cerrar">' + ic(I.x, 20) + '</button></span></div><img src="' + S.viewPhoto.list[S.viewPhoto.i] + '" alt="Foto de evidencia"></div>';
+    app.innerHTML = h;
+
+    mountMap();
+    var slot = document.getElementById('scan-slot');
+    if (slot && SCAN.video && SCAN.stream) { slot.insertBefore(SCAN.video, slot.firstChild); var pl = SCAN.video.play(); if (pl && pl.catch) pl.catch(function () {}); }
+    var sc = app.querySelector('.scroll');
+    if (sc) sc.scrollTop = top;
+    lastScreen = S.screen;
+    if (fid) {
+      var el = document.getElementById(fid);
+      if (el && el.focus) { el.focus({ preventScroll: true }); try { if (ss != null) el.setSelectionRange(ss, se); } catch (e) {} }
+    }
+  }
+
+  // ---------- Eventos ----------
+  app.addEventListener('click', function (ev) {
+    var el = ev.target.closest('[data-a]');
+    if (!el || !app.contains(el)) return;
+    handle(el.getAttribute('data-a'), el.getAttribute('data-id'));
+  });
+
+  function handle(a, id) {
+    switch (a) {
+      case 'noop': break;
+      case 'scan': go('escanear', { scanMsg: null, scanManual: false, scanCode: '' }); startScan(); break;
+      case 'scanClose': stopScan(); go('inicio', { scanMsg: null }); break;
+      case 'torch': toggleTorch(); break;
+      case 'scanManual': S.scanManual = !S.scanManual; render(); if (S.scanManual) { var fc = document.getElementById('f-code'); if (fc) fc.focus(); } break;
+      case 'scanFind': manualSearch(); break;
+      case 'label': set({ label: id }); break;
+      case 'labelClose': set({ label: null }); break;
+      case 'inst': set({ inst: id, loginError: '' }); break;
+      case 'login':
+        if (!S.inst) { set({ loginError: 'Elige tu institución para continuar.' }); break; }
+        if (!S.emp.trim() || !S.pass) { set({ loginError: 'No pudimos ingresar. Revisa tu número de empleado y contraseña e inténtalo de nuevo.' }); break; }
+        S.emp = S.emp.trim().toUpperCase(); S.pass = '';
+        afterLogin(); break;
+      case 'loginInst':
+        if (!S.inst) { set({ loginError: 'Elige tu institución para continuar.' }); break; }
+        afterLogin(); break;
+      case 'go': go(id); break;
+      case 'go-inicio': go('inicio'); break;
+      case 'go-ordenes': go('ordenes'); break;
+      case 'go-tanques': go('tanques'); break;
+      case 'back': go(S.back && S.back !== 'detalle' ? S.back : 'tanques'); break;
+      case 'back-edit': go('detalle', { editId: null }); break;
+      case 'openMap': go('tanques', { view: 'mapa', filter: 'todos', sector: 'todos', q: '' }); break;
+      case 'sumFilter': go('tanques', { filter: id, sector: 'todos', view: 'lista', q: '' }); break;
+      case 'filter': set({ filter: id }); break;
+      case 'view': set({ view: id }); break;
+      case 'mapBase': S.mapBase = id; render(); break;
+      case 'near':
+        if (S.near && S.me) { set({ near: false }); break; }
+        if (S.me) { set({ near: true }); break; }
+        locateMe(function () { set({ near: true }); });
+        break;
+      case 'locate':
+        locateMe(function (pos) { if (MAP.map) MAP.map.setView([pos.lat, pos.lng], 15); });
+        break;
+      case 'pickMe':
+        locateMe(function (pos) { setPick(pos.lat, pos.lng, true); });
+        break;
+      case 'openTank': go('detalle', { sel: id, back: (S.screen === 'detalle' || S.screen === 'registrar') ? 'tanques' : S.screen }); break;
+      case 'openNotif': clearTimeout(notifT); go('detalle', { sel: S.notif.tankId, back: S.screen === 'detalle' ? 'tanques' : S.screen }); break;
+      case 'createOrder': createOrder(id); break;
+      case 'simulate': simulate(); break;
+      case 'next': nextStep(id); break;
+      case 'rmPhoto': S.photoData = S.photoData.filter(function (_, i) { return i !== Number(id); }); render(); break;
+      case 'viewPhoto': {
+        var parts = id.split(':'), o = S.orders.filter(function (x) { return x.id === parts[0]; })[0];
+        if (o && o.photos) set({ viewPhoto: { list: o.photos, i: Number(parts[1]) } });
+        break;
+      }
+      case 'photoNext': S.viewPhoto.i = (S.viewPhoto.i + 1) % S.viewPhoto.list.length; render(); break;
+      case 'closePhoto': set({ viewPhoto: null }); break;
+      case 'confirmClose': confirmClose(); break;
+      case 'period': set({ period: id }); break;
+      case 'exportCsv': exportCsv(); break;
+      case 'print': try { window.print(); } catch (e) { toast('Este navegador no permite imprimir'); } break;
+      case 'dec': case 'inc': {
+        var lim = { min: [5, 5, 60], diff: [2, 2, 30], days: [15, 30, 365] }[id];
+        var cur = Object.assign({}, S.th[S.thTank] || defaultTh());
+        cur[id] = Math.min(lim[2], Math.max(lim[1], cur[id] + (a === 'inc' ? lim[0] : -lim[0])));
+        S.th[S.thTank] = cur; persist(); render(); break;
+      }
+      case 'toggle': S.notifs[id] = !S.notifs[id]; persist(); render(); break;
+      case 'askNotif':
+        try { Notification.requestPermission().then(function (p) { render(); if (p === 'granted') toast('Avisos del teléfono activados'); }); } catch (e) { toast('Este navegador no permite avisos'); }
+        break;
+      case 'theme': S.dark = id === 'dark'; persist(); render(); break;
+      case 'save': persist(); toast('Cambios guardados'); break;
+      case 'logout': go('login', { inst: '', emp: '', pass: '', loginError: '' }); break;
+      case 'go-registrar':
+        go('registrar', { editId: null, regName: '', regZone: S.sector !== 'todos' ? S.sector : '', regNewZone: '', regCap: '', regLat: null, regLng: null, regError: '' });
+        MAP.key = null;
+        break;
+      case 'editTank': {
+        var t = tank(id);
+        MAP.key = null;
+        go('registrar', { editId: id, regName: t.name, regZone: t.zone, regNewZone: '', regCap: t.capacity || '', regLat: hasLoc(t) ? t.lat : null, regLng: hasLoc(t) ? t.lng : null, regError: '' });
+        break;
+      }
+      case 'saveTank': saveTank(); break;
+      case 'deleteTank':
+        set({ confirmBox: { title: '¿Eliminar «' + tank(id).name + '»?', msg: 'También se borran sus alertas y órdenes. No se puede deshacer.', ok: 'Eliminar', act: 'doDeleteTank', id: id } }); break;
+      case 'restore':
+        set({ confirmBox: { title: '¿Restaurar los datos de ejemplo?', msg: 'Se reemplazan todos los tanques, alertas y órdenes de este dispositivo por los de ejemplo.', ok: 'Restaurar', act: 'doRestore', id: '' } }); break;
+      case 'wipe':
+        set({ confirmBox: { title: '¿Borrar todos los datos?', msg: 'Se eliminan todos los tanques, alertas, órdenes y fotos de este dispositivo. No se puede deshacer.', ok: 'Borrar todo', act: 'doWipe', id: '' } }); break;
+      case 'confirmNo': set({ confirmBox: null }); break;
+      case 'confirmYes': { var cb = S.confirmBox; S.confirmBox = null; if (cb) handle(cb.act, cb.id); break; }
+      case 'doDeleteTank':
+        S.tanks = S.tanks.filter(function (x) { return x.id !== id; });
+        S.alerts = S.alerts.filter(function (x) { return x.tankId !== id; });
+        S.orders = S.orders.filter(function (x) { return x.tankId !== id; });
+        delete S.th[id];
+        persist(); go('tanques'); toast('Tanque eliminado'); break;
+      case 'doRestore': {
+        var s = sampleData();
+        Object.assign(S, s, { th: {}, codeSeq: 6 });
+        S.tanks.forEach(function (x) { S.th[x.id] = defaultTh(); });
+        persist(); go('inicio'); toast('Datos de ejemplo restaurados'); break;
+      }
+      case 'doWipe':
+        Object.assign(S, { tanks: [], alerts: [], orders: [], th: {}, seq: 10, num: 1, codeSeq: 0 });
+        persist(); go('inicio'); toast('Se borraron todos los datos'); break;
+    }
+  }
+
+  function simulate() {
+    var cand = S.tanks.filter(function (x) { return x.status === 'Normal'; })[0];
+    if (!cand) { toast(S.tanks.length ? 'Todos los tanques ya tienen una alerta activa' : 'Primero registra un tanque'); return; }
+    var lv = Math.max(0, cand.level - 6);
+    cand.status = 'Fuga'; cand.outflow = cand.inflow + 19;
+    cand.hist = (cand.hist || []).slice(4).concat([cand.level - 1, cand.level - 3, cand.level - 4, lv]);
+    cand.level = lv;
+    var saved = S.notifs.fugas; S.notifs.fugas = true;
+    addAlert(cand.id, 'Fuga', 'Sale más agua de la que entra y el nivel baja.');
+    S.notifs.fugas = saved;
+    persist(); render();
+  }
+
+  app.addEventListener('input', function (ev) {
+    var f = ev.target.getAttribute && ev.target.getAttribute('data-f');
+    if (!f) return;
+    S[f] = ev.target.value;
+    if (f.indexOf('reg') === 0 && S.regError) {
+      S.regError = '';
+      var al = app.querySelector('.scroll [role="alert"]');
+      if (al) al.remove();
+    }
+    if (f === 'q') {
+      var box = document.getElementById('tank-list');
+      if (box) box.innerHTML = vTankRows();
+    }
+  });
+  app.addEventListener('change', function (ev) {
+    var t = ev.target;
+    if (t.getAttribute && t.getAttribute('data-photo')) { addPhotos(t.files); t.value = ''; return; }
+    if (t.getAttribute && t.getAttribute('data-qrphoto')) { scanPhoto(t.files && t.files[0]); t.value = ''; return; }
+    var f = t.getAttribute && t.getAttribute('data-f');
+    if (f === 'zone' || f === 'thTank' || f === 'sector' || f === 'regZone') { S[f] = t.value; render(); }
+  });
+  app.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && ev.target.id === 'f-code') { ev.preventDefault(); manualSearch(); }
+  });
+  window.addEventListener('hashchange', function () {
+    var c = hashCode(); if (!c) return;
+    if (S.screen === 'login') { pendingCode = c; render(); return; }
+    var t = findByCode(c);
+    if (t) { stopScan(); go('detalle', { sel: t.id, back: 'inicio' }); toast('Tanque escaneado: ' + t.name); }
+  });
+  window.addEventListener('resize', function () { if (MAP.map && MAP.el && MAP.el.parentNode) MAP.map.invalidateSize(); });
+
+  render();
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator && window.isSecureContext) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+</script>
+</body>
+</html>
